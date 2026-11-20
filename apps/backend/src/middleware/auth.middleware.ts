@@ -83,3 +83,44 @@ export async function requireAuth(
     next(error);
   }
 }
+
+/**
+ * Optional authentication middleware.
+ * If a valid Bearer token is provided, attaches `req.user`, `req.sessionId`, `req.role`.
+ * If no token is provided or token is invalid, continues without throwing 401.
+ */
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+) {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader?.startsWith("Bearer ")) {
+      return next();
+    }
+
+    const token = authHeader.split(" ")[1];
+    const decoded = jwt.verify(
+      token,
+      env.ACCESS_TOKEN_SECRET,
+    ) as AccessTokenPayload;
+
+    const session = await Session.findById(decoded.sessionId);
+    if (!session || session.isRevoked) {
+      return next();
+    }
+
+    const user = await User.findById(decoded.sub).select("-passwordHash");
+    if (user && user.isActive) {
+      req.user = user;
+      req.sessionId = session.id;
+      req.role = decoded.role || user.role;
+    }
+
+    next();
+  } catch {
+    // If token validation fails, proceed as guest
+    next();
+  }
+}

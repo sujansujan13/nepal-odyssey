@@ -35,6 +35,12 @@ export const PERMISSIONS = {
   // Media & Asset Management
   MEDIA_UPLOAD: "media:upload",
   MEDIA_DELETE: "media:delete",
+
+  // Travel Content & Catalog Management
+  TRAVEL_CONTENT_MANAGE: "travel:content:manage",
+  BOOKINGS_READ_ANY: "bookings:read:any",
+  BOOKINGS_MANAGE_ANY: "bookings:manage:any",
+  INQUIRIES_MANAGE: "inquiries:manage",
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -57,6 +63,10 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     PERMISSIONS.SYSTEM_METRICS,
     PERMISSIONS.MEDIA_UPLOAD,
     PERMISSIONS.MEDIA_DELETE,
+    PERMISSIONS.TRAVEL_CONTENT_MANAGE,
+    PERMISSIONS.BOOKINGS_READ_ANY,
+    PERMISSIONS.BOOKINGS_MANAGE_ANY,
+    PERMISSIONS.INQUIRIES_MANAGE,
   ],
   [ROLES.ADMIN]: [
     PERMISSIONS.USERS_READ,
@@ -69,6 +79,10 @@ export const ROLE_PERMISSIONS: Readonly<Record<Role, readonly Permission[]>> = {
     PERMISSIONS.SYSTEM_METRICS,
     PERMISSIONS.MEDIA_UPLOAD,
     PERMISSIONS.MEDIA_DELETE,
+    PERMISSIONS.TRAVEL_CONTENT_MANAGE,
+    PERMISSIONS.BOOKINGS_READ_ANY,
+    PERMISSIONS.BOOKINGS_MANAGE_ANY,
+    PERMISSIONS.INQUIRIES_MANAGE,
   ],
   [ROLES.MEMBER]: [
     PERMISSIONS.SESSIONS_READ_OWN,

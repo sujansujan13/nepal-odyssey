@@ -7,6 +7,12 @@ import authRoutes from "./features/auth/auth.route.js";
 import adminRoutes from "./features/admin/admin.route.js";
 import superadminRoutes from "./features/superadmin/superadmin.route.js";
 import uploadRoutes from "./features/storage/upload.route.js";
+import countryRoutes from "./features/travel/routes/country.route.js";
+import destinationRoutes from "./features/travel/routes/destination.route.js";
+import tourRoutes from "./features/travel/routes/tour.route.js";
+import blogRoutes from "./features/travel/routes/blog.route.js";
+import bookingRoutes from "./features/travel/routes/booking.route.js";
+import inquiryRoutes from "./features/travel/routes/inquiry.route.js";
 import { env } from "./config/env.js";
 import { httpLogger } from "./middleware/http-logger.middleware.js";
 import {
@@ -89,6 +95,14 @@ app.use("/api/superadmin", superadminRoutes);
 
 // Storage & File Upload routes.
 app.use("/api/uploads", uploadRoutes);
+
+// Travel & Expedition Core Domain routes.
+app.use("/api/countries", countryRoutes);
+app.use("/api/destinations", destinationRoutes);
+app.use("/api/tours", tourRoutes);
+app.use("/api/blogs", blogRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/inquiries", inquiryRoutes);
 
 // Handle unknown routes.
 app.use(notFoundHandler);

@@ -1,0 +1,220 @@
+import mongoose, { Schema, model, type Document, Types } from "mongoose";
+import {
+  type ITour,
+  TOUR_DIFFICULTY,
+  ACTIVITY_TYPE,
+  ACCOMMODATION_TYPE,
+} from "@starter/types";
+
+export interface TourDocument extends Omit<ITour, "id" | "countryId" | "destinationId">, Document {
+  countryId: Types.ObjectId;
+  destinationId: Types.ObjectId;
+}
+
+const itineraryDaySchema = new Schema(
+  {
+    dayNumber: { type: Number, required: true },
+    title: { type: String, required: true, trim: true },
+    description: { type: String, required: true, trim: true },
+    elevationMeters: { type: Number },
+    distanceKm: { type: Number },
+    walkingHours: { type: Number },
+    accommodation: {
+      type: String,
+      enum: Object.values(ACCOMMODATION_TYPE) as string[],
+      default: ACCOMMODATION_TYPE.TEAHOUSE,
+    },
+    meals: { type: [String], default: [] },
+  },
+  { _id: false },
+);
+
+const tourDepartureSchema = new Schema(
+  {
+    startDate: { type: String, required: true },
+    endDate: { type: String, required: true },
+    totalSeats: { type: Number, required: true, default: 12 },
+    bookedSeats: { type: Number, required: true, default: 0 },
+    priceOverrideUsd: { type: Number },
+    status: {
+      type: String,
+      enum: ["guaranteed", "filling_fast", "closed"],
+      default: "guaranteed",
+    },
+  },
+  { _id: true },
+);
+
+const tourFaqSchema = new Schema(
+  {
+    question: { type: String, required: true, trim: true },
+    answer: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
+
+const tourSchema = new Schema<TourDocument>(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 150,
+      index: true,
+    },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
+    countryId: {
+      type: Schema.Types.ObjectId,
+      ref: "Country",
+      required: true,
+      index: true,
+    },
+    destinationId: {
+      type: Schema.Types.ObjectId,
+      ref: "Destination",
+      required: true,
+      index: true,
+    },
+    activityType: {
+      type: String,
+      enum: Object.values(ACTIVITY_TYPE),
+      required: true,
+      index: true,
+    },
+    difficulty: {
+      type: String,
+      enum: Object.values(TOUR_DIFFICULTY),
+      required: true,
+      index: true,
+    },
+    durationDays: {
+      type: Number,
+      required: true,
+      min: 1,
+      index: true,
+    },
+    maxAltitudeMeters: {
+      type: Number,
+      required: true,
+      min: 0,
+      index: true,
+    },
+    basePriceUsd: {
+      type: Number,
+      required: true,
+      min: 1,
+      index: true,
+    },
+    groupSizeMin: {
+      type: Number,
+      default: 1,
+    },
+    groupSizeMax: {
+      type: Number,
+      default: 14,
+    },
+    startingPoint: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    endingPoint: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    bestSeasons: {
+      type: [String],
+      required: true,
+      default: [],
+    },
+    coverImage: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    galleryImages: {
+      type: [String],
+      default: [],
+    },
+    overview: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    highlights: {
+      type: [String],
+      required: true,
+      default: [],
+    },
+    itinerary: {
+      type: [itineraryDaySchema],
+      required: true,
+      default: [],
+    },
+    included: {
+      type: [String],
+      required: true,
+      default: [],
+    },
+    excluded: {
+      type: [String],
+      required: true,
+      default: [],
+    },
+    packingList: {
+      type: [String],
+      default: [],
+    },
+    faqs: {
+      type: [tourFaqSchema],
+      default: [],
+    },
+    departures: {
+      type: [tourDepartureSchema],
+      default: [],
+    },
+    isFeatured: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    isPublished: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      virtuals: true,
+      transform: (_doc, ret: Record<string, any>) => {
+        ret.id = ret._id.toString();
+        if (ret.countryId && typeof ret.countryId === "object" && ret.countryId.toString) {
+          ret.countryId = ret.countryId.toString();
+        }
+        if (ret.destinationId && typeof ret.destinationId === "object" && ret.destinationId.toString) {
+          ret.destinationId = ret.destinationId.toString();
+        }
+        delete ret._id;
+        delete ret.__v;
+        return ret;
+      },
+    },
+  },
+);
+
+tourSchema.index({ title: "text", overview: "text", highlights: "text" });
+tourSchema.index({ destinationId: 1, isPublished: 1, basePriceUsd: 1 });
+tourSchema.index({ countryId: 1, isPublished: 1 });
+tourSchema.index({ activityType: 1, difficulty: 1, isPublished: 1 });
+
+export const Tour = mongoose.models.Tour || model<TourDocument>("Tour", tourSchema);
