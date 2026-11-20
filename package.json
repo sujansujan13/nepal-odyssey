@@ -12,6 +12,7 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "admin:promote": "pnpm --filter backend admin:promote",
+    "seed": "pnpm --filter backend seed",
     "clean": "turbo clean && rm -rf apps/backend/dist apps/frontend/.next apps/frontend/out packages/*/dist",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"

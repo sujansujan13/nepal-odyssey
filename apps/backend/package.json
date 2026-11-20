@@ -11,6 +11,7 @@
     "prestart": "pnpm run build",
     "start": "node dist/server.js",
     "admin:promote": "tsx src/scripts/promote-user.ts",
+    "seed": "tsx src/scripts/seed.ts",
     "test": "node --import tsx --test 'src/**/*.test.ts'"
   },
   "keywords": [],
