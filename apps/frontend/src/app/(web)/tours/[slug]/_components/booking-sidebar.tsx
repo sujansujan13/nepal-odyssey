@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import type { ITour } from "@starter/types";
 import { useCreateBooking } from "@/hooks/queries/use-travel";
 import { Calendar, Users, ShieldCheck, CheckCircle2, ArrowRight, X } from "lucide-react";
@@ -187,16 +188,25 @@ export function BookingSidebar({ tour }: BookingSidebarProps) {
                   We have dispatched a formal confirmation email to <strong>{email}</strong>. Our senior expedition
                   leader will contact you within 24 hours with your comprehensive pre-trip dossier.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    setBookingSuccessRef(null);
-                  }}
-                  className="mt-6 px-6 py-2.5 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold text-sm"
-                >
-                  Done
-                </button>
+                <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <Link
+                    href={`/bookings/${bookingSuccessRef}`}
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-semibold text-sm hover:bg-amber-400 transition-colors flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20"
+                  >
+                    <span>View Expedition Dossier</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setBookingSuccessRef(null);
+                    }}
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-semibold text-sm hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
             ) : (
               <>

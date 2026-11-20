@@ -3,9 +3,12 @@ import { Booking } from "../models/booking.model.js";
 import { Tour } from "../models/tour.model.js";
 import { ApiError } from "../../../errors/api-error.js";
 import { emailProvider } from "../../auth/email/email.service.js";
+import { env } from "../../../config/env.js";
 import { logger } from "../../../config/logger.js";
 import { BOOKING_STATUS, PAYMENT_STATUS } from "@starter/types";
 import type { CreateBookingInput, UpdateBookingStatusInput } from "@starter/validations";
+import { bookingConfirmationTemplate } from "../templates/booking-confirmation.template.js";
+import { bookingOpsAlertTemplate } from "../templates/booking-ops-alert.template.js";
 
 function generateBookingReference(): string {
   const year = new Date().getFullYear();
@@ -60,17 +63,42 @@ export const bookingService = {
       specialRequests: input.specialRequests,
     });
 
-    // Send confirmation email asynchronously
-    try {
-      await emailProvider.send({
+    // Send confirmation email and ops alert asynchronously
+    const emailPayload = {
+      leadTravelerName: input.leadTraveler.fullName,
+      leadTravelerEmail: input.leadTraveler.email,
+      leadTravelerPhone: input.leadTraveler.phone,
+      leadTravelerNationality: input.leadTraveler.nationality,
+      tourTitle: tour.title,
+      bookingReference,
+      startDate: input.startDate,
+      endDate: input.endDate,
+      travelersCount: input.travelersCount,
+      totalAmountUsd,
+      depositAmountUsd,
+      specialRequests: input.specialRequests,
+      frontendUrl: env.FRONTEND_URL,
+    };
+
+    const guestEmail = bookingConfirmationTemplate(emailPayload);
+    const opsEmail = bookingOpsAlertTemplate(emailPayload);
+
+    Promise.allSettled([
+      emailProvider.send({
         to: input.leadTraveler.email,
-        subject: `Booking Confirmation: ${tour.title} (Ref: ${bookingReference})`,
-        text: `Dear ${input.leadTraveler.fullName},\n\nThank you for booking with Nepal Odyssey!\n\nTour: ${tour.title}\nBooking Reference: ${bookingReference}\nDates: ${input.startDate} to ${input.endDate}\nTravelers: ${input.travelersCount}\nTotal: $${totalAmountUsd} USD (Deposit: $${depositAmountUsd} USD)\n\nOur expedition specialist will contact you shortly with your comprehensive trip dossier.`,
-        html: `<h2>Namaste ${input.leadTraveler.fullName},</h2><p>Thank you for choosing Nepal Odyssey for your Himalayan adventure!</p><p><strong>Tour:</strong> ${tour.title}<br/><strong>Reference:</strong> ${bookingReference}<br/><strong>Dates:</strong> ${input.startDate} to ${input.endDate}<br/><strong>Travelers:</strong> ${input.travelersCount}<br/><strong>Total Price:</strong> $${totalAmountUsd} USD</p><p>Our expedition specialist will review your details and reach out within 24 hours.</p>`,
-      });
-    } catch (err) {
-      logger.error({ err, bookingReference }, "Failed to deliver booking confirmation email");
-    }
+        subject: guestEmail.subject,
+        text: guestEmail.text,
+        html: guestEmail.html,
+      }),
+      emailProvider.send({
+        to: env.EMAIL_FROM,
+        subject: opsEmail.subject,
+        text: opsEmail.text,
+        html: opsEmail.html,
+      }),
+    ]).catch((err) => {
+      logger.error({ err, bookingReference }, "Failed to deliver booking confirmation emails");
+    });
 
     return booking;
   },

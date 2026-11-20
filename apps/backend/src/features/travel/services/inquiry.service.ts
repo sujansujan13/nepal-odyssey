@@ -3,24 +3,50 @@ import { Tour } from "../models/tour.model.js";
 import { Destination } from "../models/destination.model.js";
 import { ApiError } from "../../../errors/api-error.js";
 import { emailProvider } from "../../auth/email/email.service.js";
+import { env } from "../../../config/env.js";
 import { logger } from "../../../config/logger.js";
 import type { CreateInquiryInput, UpdateInquiryStatusInput } from "@starter/validations";
+import { inquiryAcknowledgementTemplate } from "../templates/inquiry-acknowledgement.template.js";
+import { inquiryOpsAlertTemplate } from "../templates/inquiry-ops-alert.template.js";
 
 export const inquiryService = {
   async createInquiry(input: CreateInquiryInput) {
     const inquiry = await Inquiry.create(input);
 
-    // Send acknowledgement email to customer
-    try {
-      await emailProvider.send({
+    // Send acknowledgement email and ops alert asynchronously
+    const emailPayload = {
+      fullName: input.fullName,
+      email: input.email,
+      phone: input.phone,
+      country: input.country,
+      activityType: input.activityType,
+      budgetTier: input.budgetTier,
+      travelersCount: input.travelersCount,
+      durationDays: input.durationDays,
+      estimatedDates: input.estimatedDates,
+      message: input.message,
+      frontendUrl: env.FRONTEND_URL,
+    };
+
+    const ackEmail = inquiryAcknowledgementTemplate(emailPayload);
+    const opsEmail = inquiryOpsAlertTemplate(emailPayload);
+
+    Promise.allSettled([
+      emailProvider.send({
         to: input.email,
-        subject: "We received your Nepal Odyssey Expedition Inquiry",
-        text: `Dear ${input.fullName},\n\nThank you for reaching out to Nepal Odyssey! We have received your custom inquiry and our Himalayan itinerary planners are reviewing your requirements.\n\nWe will get back to you within 24 hours.\n\nWarm regards,\nThe Nepal Odyssey Team`,
-        html: `<h2>Namaste ${input.fullName},</h2><p>Thank you for reaching out to Nepal Odyssey! We have received your inquiry regarding custom Himalayan travel.</p><p>One of our senior trip specialists will review your requirements and reach out within 24 hours.</p>`,
-      });
-    } catch (err) {
-      logger.error({ err, email: input.email }, "Failed to send inquiry confirmation email");
-    }
+        subject: ackEmail.subject,
+        text: ackEmail.text,
+        html: ackEmail.html,
+      }),
+      emailProvider.send({
+        to: env.EMAIL_FROM,
+        subject: opsEmail.subject,
+        text: opsEmail.text,
+        html: opsEmail.html,
+      }),
+    ]).catch((err) => {
+      logger.error({ err, email: input.email }, "Failed to send inquiry confirmation emails");
+    });
 
     return inquiry;
   },

@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/tours", label: "Expeditions" },
   { href: "/destinations", label: "Destinations" },
   { href: "/blog", label: "Journal & Guides" },
+  { href: "/bookings", label: "My Trips" },
   { href: "/inquire", label: "Tailor-Made" },
 ];
 

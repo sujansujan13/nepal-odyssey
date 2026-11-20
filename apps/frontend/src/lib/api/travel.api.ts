@@ -128,6 +128,11 @@ export async function getBookingByReference(ref: string): Promise<IBooking> {
   return res.data.data!;
 }
 
+export async function getUserBookings(): Promise<IBooking[]> {
+  const res = await api.get<ApiResponse<IBooking[]>>("/api/bookings/my-bookings");
+  return res.data.data || [];
+}
+
 export async function createInquiry(data: CreateInquiryDTO): Promise<IInquiry> {
   const res = await api.post<ApiResponse<IInquiry>>("/api/inquiries", data);
   return res.data.data!;

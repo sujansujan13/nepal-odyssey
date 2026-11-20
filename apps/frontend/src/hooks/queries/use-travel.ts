@@ -10,6 +10,8 @@ import {
   getBlogs,
   getBlogBySlug,
   createBooking,
+  getBookingByReference,
+  getUserBookings,
   createInquiry,
 } from "@/lib/api/travel.api";
 
@@ -24,6 +26,8 @@ export const travelKeys = {
   tour: (slug: string) => [...travelKeys.all, "tour", slug] as const,
   blogs: (params?: Record<string, any>) => [...travelKeys.all, "blogs", params] as const,
   blog: (slug: string) => [...travelKeys.all, "blog", slug] as const,
+  booking: (ref: string) => [...travelKeys.all, "booking", ref] as const,
+  userBookings: () => [...travelKeys.all, "user-bookings"] as const,
 };
 
 export function useCountries(all = false) {
@@ -104,5 +108,21 @@ export function useCreateBooking() {
 export function useCreateInquiry() {
   return useMutation({
     mutationFn: (data: CreateInquiryDTO) => createInquiry(data),
+  });
+}
+
+export function useBooking(reference: string) {
+  return useQuery({
+    queryKey: travelKeys.booking(reference),
+    queryFn: () => getBookingByReference(reference),
+    enabled: Boolean(reference),
+    retry: 1,
+  });
+}
+
+export function useUserBookings() {
+  return useQuery({
+    queryKey: travelKeys.userBookings(),
+    queryFn: () => getUserBookings(),
   });
 }
