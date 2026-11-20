@@ -1,0 +1,92 @@
+# ==============================================================================
+# FULL-STACK DOCKER COMPOSE CONFIGURATION
+# Express 5 (Backend) + MongoDB 7 + Next.js 16 (Frontend)
+# ==============================================================================
+# TIP FOR NEW PROJECTS:
+# - No hardcoded container_names are used, so Docker scopes them automatically.
+# - To run multiple projects at the same time, adjust the left-hand host ports
+#   (e.g., "5001:5000", "3001:3000", "27018:27017").
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. MongoDB Database
+  # ----------------------------------------------------------------------------
+  mongodb:
+    image: mongo:7.0-jammy
+    restart: unless-stopped
+    ports:
+      # [CHANGE HOST PORT IF COLLIDING WITH ANOTHER LOCAL PROJECT]
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - mern_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ----------------------------------------------------------------------------
+  # 2. Express 5 Backend API
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    restart: unless-stopped
+    ports:
+      # [CHANGE HOST PORT IF COLLIDING WITH ANOTHER LOCAL PROJECT]
+      - "5000:5000"
+    # Loads all JWT secrets, SMTP credentials, and OAuth keys from apps/backend/.env
+    # (Keeps your real production secrets secure and out of Git)
+    env_file:
+      - ./apps/backend/.env
+    environment:
+      - NODE_ENV=production
+      # Override local MongoDB connection to point to Docker's internal service container:
+      # [CHANGE DATABASE NAME FOR OTHER PROJECTS E.G. /my_new_app_db]
+      - MONGO_URI=mongodb://mongodb:27017/auth_db
+      - FRONTEND_URL=http://localhost:3000
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - mern_network
+
+  # ----------------------------------------------------------------------------
+  # 3. Next.js 16 (App Router) Frontend
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      args:
+        # Client-side API URL (accessed from browser, so must be localhost:5000)
+        # [CHANGE IF BACKEND HOST PORT IS CHANGED OR DEPLOYING TO DOMAIN]
+        - NEXT_PUBLIC_API_URL=http://localhost:5000
+    restart: unless-stopped
+    ports:
+      # [CHANGE HOST PORT IF COLLIDING WITH ANOTHER LOCAL PROJECT]
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - mern_network
+
+# ------------------------------------------------------------------------------
+# Volumes & Networks
+# ------------------------------------------------------------------------------
+volumes:
+  mongo_data:
+    driver: local
+
+networks:
+  mern_network:
+    driver: bridge
+

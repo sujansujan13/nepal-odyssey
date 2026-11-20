@@ -1,0 +1,23 @@
+{
+  "name": "nepal-odyssey",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:backend": "pnpm --dir apps/backend dev",
+    "dev:frontend": "pnpm --dir apps/frontend dev",
+    "build": "turbo build",
+    "build:backend": "pnpm --dir apps/backend build",
+    "build:frontend": "pnpm --dir apps/frontend build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "admin:promote": "pnpm --filter backend admin:promote",
+    "clean": "turbo clean && rm -rf apps/backend/dist apps/frontend/.next apps/frontend/out packages/*/dist",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.11"
+  },
+  "packageManager": "pnpm@11.15.0"
+}
