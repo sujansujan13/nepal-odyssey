@@ -1,66 +1,48 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { HeroSection } from "./_components/hero-section";
-import { FeaturesGrid } from "./_components/features-grid";
+import { FeaturedTours } from "./_components/featured-tours";
+import { DestinationStrip } from "./_components/destination-strip";
+import { BrandPillars } from "./_components/brand-pillars";
+import { LatestStories } from "./_components/latest-stories";
 
-// [PROJECT-CUSTOMIZATION]: Homepage metadata configuration
 export const metadata: Metadata = {
-  title: "Express Mongo Next Starter — Production Full-Stack Boilerplate",
+  title: "Nepal Odyssey — Bespoke Himalayan Expeditions & Treks",
   description:
-    "Production-grade full-stack boilerplate featuring Express 5, MongoDB, Next.js 16 App Router, JWT rotation, and multi-device sessions.",
+    "Curated high-altitude mountaineering, teahouse treks, and cultural journeys in Nepal, Bhutan, and Tibet with doctor-backed safety and certified Sherpa guides.",
 };
 
-// [PROJECT-CUSTOMIZATION]: Canonical base URL for structured data links
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
-// [PROJECT-CUSTOMIZATION]: Schema.org SoftwareApplication definition for search engine rich results
-const softwareApplicationSchema = {
+const travelAgencySchema = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "Express Mongo Next Starter",
-  applicationCategory: "DeveloperApplication",
-  operatingSystem: "All",
+  "@type": "TravelAgency",
+  name: "Nepal Odyssey Expeditions",
   url: siteUrl,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
+  image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=2070",
   description:
-    "Production-grade full-stack boilerplate featuring Express 5, MongoDB, Next.js 16 App Router, JWT rotation, and multi-device sessions.",
-  featureList: [
-    "JWT Authentication with In-Memory Tokens & HTTP-Only Refresh Rotation",
-    "Multi-Device Session Management and Remote Invalidation",
-    "OAuth 2.0 Integration (Google & GitHub) with Lockout Safeguards",
-    "Dual Local & Cloudinary Media Storage Engine",
-    "Role-Based Access Control (RBAC) with Administrative Console",
-    "Enterprise Reusable Pagination & Debounced Server Search",
-  ],
-  browserRequirements: "Requires JavaScript. Requires HTML5.",
-  softwareVersion: "0.1.0",
-  author: {
-    "@type": "Organization",
-    name: "Starter Project Team",
-    url: siteUrl,
+    "Luxury and adventure expedition operator specializing in Everest Base Camp, Annapurna Circuit, Upper Mustang, and Bhutan cultural treks.",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Thamel Marg",
+    addressLocality: "Kathmandu",
+    postalCode: "44600",
+    addressCountry: "NP",
   },
+  priceRange: "$$$",
+  currenciesAccepted: "USD, EUR, GBP, NPR",
 };
 
-/**
- * Public Landing Page
- * 
- * Serves the root path ('/'). Nested inside (web)/layout.tsx,
- * which persistently mounts the PublicHeader and PublicFooter.
- */
 export default function HomePage() {
   return (
     <>
-      {/* Schema.org JSON-LD Structured Data */}
-      <JsonLd data={softwareApplicationSchema} />
-
-      {/* Main Landing Page Content */}
-      <main className="max-w-5xl mx-auto px-6 py-20 flex flex-col items-center text-center">
+      <JsonLd data={travelAgencySchema} />
+      <main className="flex flex-col">
         <HeroSection />
-        <FeaturesGrid />
+        <FeaturedTours />
+        <DestinationStrip />
+        <BrandPillars />
+        <LatestStories />
       </main>
     </>
   );
