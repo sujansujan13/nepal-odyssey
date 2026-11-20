@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ITourFilterQuery, CreateBookingDTO, CreateInquiryDTO } from "@starter/types";
+import type { ITourFilterQuery, CreateBookingDTO, CreateInquiryDTO, ITour, IBlog } from "@starter/types";
 import {
   getCountries,
   getCountryBySlug,
@@ -13,6 +13,16 @@ import {
   getBookingByReference,
   getUserBookings,
   createInquiry,
+  getAllBookingsAdmin,
+  updateBookingStatusAdmin,
+  getAllInquiriesAdmin,
+  updateInquiryStatusAdmin,
+  createTourAdmin,
+  updateTourAdmin,
+  deleteTourAdmin,
+  createBlogAdmin,
+  updateBlogAdmin,
+  deleteBlogAdmin,
 } from "@/lib/api/travel.api";
 
 export const travelKeys = {
@@ -28,6 +38,8 @@ export const travelKeys = {
   blog: (slug: string) => [...travelKeys.all, "blog", slug] as const,
   booking: (ref: string) => [...travelKeys.all, "booking", ref] as const,
   userBookings: () => [...travelKeys.all, "user-bookings"] as const,
+  adminBookings: (params?: Record<string, any>) => [...travelKeys.all, "admin-bookings", params] as const,
+  adminInquiries: (params?: Record<string, any>) => [...travelKeys.all, "admin-inquiries", params] as const,
 };
 
 export function useCountries(all = false) {
@@ -124,5 +136,114 @@ export function useUserBookings() {
   return useQuery({
     queryKey: travelKeys.userBookings(),
     queryFn: () => getUserBookings(),
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Admin CMS Hooks
+// -----------------------------------------------------------------------------
+export function useAdminBookings(params?: { status?: string; page?: number; limit?: number }) {
+  return useQuery({
+    queryKey: travelKeys.adminBookings(params),
+    queryFn: () => getAllBookingsAdmin(params),
+  });
+}
+
+export function useUpdateBookingStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { bookingStatus?: string; paymentStatus?: string; adminNotes?: string };
+    }) => updateBookingStatusAdmin(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useAdminInquiries(params?: { status?: string; page?: number; limit?: number }) {
+  return useQuery({
+    queryKey: travelKeys.adminInquiries(params),
+    queryFn: () => getAllInquiriesAdmin(params),
+  });
+}
+
+export function useUpdateInquiryStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: { status: string; notes?: string };
+    }) => updateInquiryStatusAdmin(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useCreateTour() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<ITour>) => createTourAdmin(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useUpdateTour() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<ITour> }) => updateTourAdmin(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useDeleteTour() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteTourAdmin(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useCreateBlog() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<IBlog>) => createBlogAdmin(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useUpdateBlog() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<IBlog> }) => updateBlogAdmin(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useDeleteBlog() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteBlogAdmin(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
   });
 }

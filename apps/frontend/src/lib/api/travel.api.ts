@@ -137,3 +137,74 @@ export async function createInquiry(data: CreateInquiryDTO): Promise<IInquiry> {
   const res = await api.post<ApiResponse<IInquiry>>("/api/inquiries", data);
   return res.data.data!;
 }
+
+// -----------------------------------------------------------------------------
+// Admin CMS Operations
+// -----------------------------------------------------------------------------
+export async function getAllBookingsAdmin(params?: {
+  status?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{ bookings: IBooking[]; total: number; page: number; totalPages: number }> {
+  const res = await api.get<ApiResponse<{ bookings: IBooking[]; total: number; page: number; totalPages: number }>>(
+    "/api/bookings",
+    { params },
+  );
+  return res.data.data || { bookings: [], total: 0, page: 1, totalPages: 0 };
+}
+
+export async function updateBookingStatusAdmin(
+  id: string,
+  data: { bookingStatus?: string; paymentStatus?: string; adminNotes?: string },
+): Promise<IBooking> {
+  const res = await api.patch<ApiResponse<IBooking>>(`/api/bookings/${id}/status`, data);
+  return res.data.data!;
+}
+
+export async function getAllInquiriesAdmin(params?: {
+  status?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{ inquiries: IInquiry[]; total: number; page: number; totalPages: number }> {
+  const res = await api.get<ApiResponse<{ inquiries: IInquiry[]; total: number; page: number; totalPages: number }>>(
+    "/api/inquiries",
+    { params },
+  );
+  return res.data.data || { inquiries: [], total: 0, page: 1, totalPages: 0 };
+}
+
+export async function updateInquiryStatusAdmin(
+  id: string,
+  data: { status: string; notes?: string },
+): Promise<IInquiry> {
+  const res = await api.patch<ApiResponse<IInquiry>>(`/api/inquiries/${id}/status`, data);
+  return res.data.data!;
+}
+
+export async function createTourAdmin(data: Partial<ITour>): Promise<ITour> {
+  const res = await api.post<ApiResponse<ITour>>("/api/tours", data);
+  return res.data.data!;
+}
+
+export async function updateTourAdmin(id: string, data: Partial<ITour>): Promise<ITour> {
+  const res = await api.patch<ApiResponse<ITour>>(`/api/tours/${id}`, data);
+  return res.data.data!;
+}
+
+export async function deleteTourAdmin(id: string): Promise<void> {
+  await api.delete(`/api/tours/${id}`);
+}
+
+export async function createBlogAdmin(data: Partial<IBlog>): Promise<IBlog> {
+  const res = await api.post<ApiResponse<IBlog>>("/api/blogs", data);
+  return res.data.data!;
+}
+
+export async function updateBlogAdmin(id: string, data: Partial<IBlog>): Promise<IBlog> {
+  const res = await api.patch<ApiResponse<IBlog>>(`/api/blogs/${id}`, data);
+  return res.data.data!;
+}
+
+export async function deleteBlogAdmin(id: string): Promise<void> {
+  await api.delete(`/api/blogs/${id}`);
+}

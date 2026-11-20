@@ -5,6 +5,7 @@ import {
   KeyRound,
   Shield,
   Terminal,
+  Compass,
 } from "lucide-react";
 import { PERMISSIONS, type Permission } from "@starter/types";
 
@@ -91,6 +92,15 @@ export const DASHBOARD_NAV_GROUPS: NavGroup[] = [
         icon: Shield,
         isActive: (pathname) => pathname.startsWith("/dashboard/admin"),
         requiredPermission: PERMISSIONS.USERS_READ,
+      },
+      {
+        label: "Expedition CMS",
+        href: "/admin",
+        icon: Compass,
+        isActive: (pathname) => pathname.startsWith("/admin"),
+        badge: "CMS",
+        badgeVariant: "amber",
+        requiredPermission: PERMISSIONS.TRAVEL_CONTENT_MANAGE,
       },
       {
         label: "Root Enclave",
