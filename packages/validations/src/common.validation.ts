@@ -38,3 +38,30 @@ export const passwordLoginSchema = z
   .string()
   .min(1, "Password is required")
   .max(128, "Password must not exceed 128 characters");
+
+/**
+ * URL Slug Schema:
+ * Lowercase alphanumeric characters and hyphens only, e.g. "everest-base-camp-trek".
+ */
+export const slugSchema = z
+  .string()
+  .min(2, "Slug must be at least 2 characters long")
+  .max(120, "Slug must not exceed 120 characters")
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must contain only lowercase letters, numbers, and hyphens (no leading or trailing hyphens)");
+
+/**
+ * MongoDB ObjectID Schema:
+ * 24 hex character string.
+ */
+export const mongoIdSchema = z
+  .string()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid identifier format");
+
+/**
+ * ISO Date String Schema (YYYY-MM-DD or full ISO 8601)
+ */
+export const isoDateStringSchema = z
+  .string()
+  .refine((val) => !isNaN(Date.parse(val)), {
+    message: "Must be a valid ISO date string",
+  });
