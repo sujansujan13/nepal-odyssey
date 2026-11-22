@@ -7,6 +7,7 @@ import {
   createTourSchema,
   updateTourSchema,
   tourFilterQuerySchema,
+  batchDeleteToursSchema,
 } from "@starter/validations";
 import {
   listTours,
@@ -15,6 +16,7 @@ import {
   createTour,
   updateTour,
   deleteTour,
+  deleteToursBatch,
 } from "../controllers/tour.controller.js";
 
 const tourRouter = Router();
@@ -31,6 +33,14 @@ tourRouter.post(
   requirePermission(PERMISSIONS.TRAVEL_CONTENT_MANAGE),
   validate(createTourSchema),
   createTour,
+);
+
+tourRouter.delete(
+  "/batch",
+  requireAuth,
+  requirePermission(PERMISSIONS.TRAVEL_CONTENT_MANAGE),
+  validate(batchDeleteToursSchema),
+  deleteToursBatch,
 );
 
 tourRouter.patch(

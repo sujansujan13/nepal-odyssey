@@ -7,6 +7,7 @@ import {
   createBlogSchema,
   updateBlogSchema,
   blogFilterQuerySchema,
+  batchDeleteBlogsSchema,
 } from "@starter/validations";
 import {
   listBlogs,
@@ -15,6 +16,7 @@ import {
   createBlog,
   updateBlog,
   deleteBlog,
+  deleteBlogsBatch,
 } from "../controllers/blog.controller.js";
 
 const blogRouter = Router();
@@ -31,6 +33,14 @@ blogRouter.post(
   requirePermission(PERMISSIONS.TRAVEL_CONTENT_MANAGE),
   validate(createBlogSchema),
   createBlog,
+);
+
+blogRouter.delete(
+  "/batch",
+  requireAuth,
+  requirePermission(PERMISSIONS.TRAVEL_CONTENT_MANAGE),
+  validate(batchDeleteBlogsSchema),
+  deleteBlogsBatch,
 );
 
 blogRouter.patch(

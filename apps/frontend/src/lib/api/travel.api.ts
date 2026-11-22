@@ -210,6 +210,18 @@ export async function deleteTourAdmin(id: string): Promise<void> {
   await api.delete(`/api/tours/${id}`);
 }
 
+export async function deleteToursBatchAdmin(
+  ids: string[],
+): Promise<{ deletedCount: number; success: boolean }> {
+  const res = await api.delete<ApiResponse<{ deletedCount: number; success: boolean }>>(
+    "/api/tours/batch",
+    {
+      data: { ids },
+    },
+  );
+  return res.data.data!;
+}
+
 export async function createBlogAdmin(data: Partial<IBlog>): Promise<IBlog> {
   const res = await api.post<ApiResponse<IBlog>>("/api/blogs", data);
   return res.data.data!;
@@ -222,6 +234,18 @@ export async function updateBlogAdmin(id: string, data: Partial<IBlog>): Promise
 
 export async function deleteBlogAdmin(id: string): Promise<void> {
   await api.delete(`/api/blogs/${id}`);
+}
+
+export async function deleteBlogsBatchAdmin(
+  ids: string[],
+): Promise<{ deletedCount: number; success: boolean }> {
+  const res = await api.delete<ApiResponse<{ deletedCount: number; success: boolean }>>(
+    "/api/blogs/batch",
+    {
+      data: { ids },
+    },
+  );
+  return res.data.data!;
 }
 
 export async function createDestinationAdmin(data: Partial<IDestination>): Promise<IDestination> {

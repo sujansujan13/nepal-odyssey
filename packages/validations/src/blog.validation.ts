@@ -44,9 +44,15 @@ export const blogFilterQuerySchema = z.object({
   search: z.string().trim().optional(),
   isFeatured: z.coerce.boolean().optional(),
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(30).default(9),
+  limit: z.coerce.number().int().positive().max(100).default(9),
+  includeUnpublished: z.coerce.boolean().optional(),
+});
+
+export const batchDeleteBlogsSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1, "At least one blog ID must be provided"),
 });
 
 export type CreateBlogInput = z.infer<typeof createBlogSchema>;
 export type UpdateBlogInput = z.infer<typeof updateBlogSchema>;
 export type BlogFilterQueryInput = z.infer<typeof blogFilterQuerySchema>;
+export type BatchDeleteBlogsInput = z.infer<typeof batchDeleteBlogsSchema>;

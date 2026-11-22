@@ -9,7 +9,7 @@ export const blogService = {
   async listBlogs(query: BlogFilterQueryInput, includeUnpublished = false) {
     const filter: Record<string, any> = {};
 
-    if (!includeUnpublished) {
+    if (!includeUnpublished && query.includeUnpublished !== true) {
       filter.isPublished = true;
     }
 
@@ -40,7 +40,14 @@ export const blogService = {
     }
 
     if (query.search?.trim()) {
-      filter.$text = { $search: query.search.trim() };
+      const term = query.search.trim();
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { title: { $regex: escaped, $options: "i" } },
+        { slug: { $regex: escaped, $options: "i" } },
+        { excerpt: { $regex: escaped, $options: "i" } },
+        { tags: { $regex: escaped, $options: "i" } },
+      ];
     }
 
     const page = query.page || 1;
@@ -151,5 +158,14 @@ export const blogService = {
       throw ApiError.notFound("Blog not found");
     }
     return { success: true, message: `Blog '${blog.title}' deleted successfully` };
+  },
+
+  async deleteBlogsBatch(ids: string[]) {
+    const result = await Blog.deleteMany({ _id: { $in: ids } });
+    return {
+      deletedCount: result.deletedCount,
+      success: true,
+      message: `Successfully deleted ${result.deletedCount} blog(s)`,
+    };
   },
 };

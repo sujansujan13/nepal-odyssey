@@ -58,3 +58,12 @@ export async function deleteBlog(req: Request, res: Response, next: NextFunction
     next(error);
   }
 }
+
+export async function deleteBlogsBatch(req: Request, res: Response, next: NextFunction) {
+  try {
+    const result = await blogService.deleteBlogsBatch(req.body.ids as string[]);
+    return res.status(200).json(ApiResponse.success(result, "Blog articles deleted successfully"));
+  } catch (error) {
+    next(error);
+  }
+}

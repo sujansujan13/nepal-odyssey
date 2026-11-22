@@ -103,9 +103,15 @@ export const tourFilterQuerySchema = z.object({
     "newest",
   ]).optional(),
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(50).default(12),
+  limit: z.coerce.number().int().positive().max(100).default(12),
+  includeUnpublished: z.coerce.boolean().optional(),
+});
+
+export const batchDeleteToursSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1, "At least one tour ID must be provided"),
 });
 
 export type CreateTourInput = z.infer<typeof createTourSchema>;
 export type UpdateTourInput = z.infer<typeof updateTourSchema>;
 export type TourFilterQueryInput = z.infer<typeof tourFilterQuerySchema>;
+export type BatchDeleteToursInput = z.infer<typeof batchDeleteToursSchema>;

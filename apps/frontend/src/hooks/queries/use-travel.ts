@@ -23,9 +23,11 @@ import {
   createTourAdmin,
   updateTourAdmin,
   deleteTourAdmin,
+  deleteToursBatchAdmin,
   createBlogAdmin,
   updateBlogAdmin,
   deleteBlogAdmin,
+  deleteBlogsBatchAdmin,
   createDestinationAdmin,
   updateDestinationAdmin,
   deleteDestinationAdmin,
@@ -224,6 +226,16 @@ export function useDeleteTour() {
   });
 }
 
+export function useDeleteToursBatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => deleteToursBatchAdmin(ids),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
 export function useCreateBlog() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -248,6 +260,16 @@ export function useDeleteBlog() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteBlogAdmin(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
+
+export function useDeleteBlogsBatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => deleteBlogsBatchAdmin(ids),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: travelKeys.all });
     },

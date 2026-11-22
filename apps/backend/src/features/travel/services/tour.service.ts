@@ -9,7 +9,7 @@ export const tourService = {
   async listTours(query: TourFilterQueryInput, includeUnpublished = false) {
     const filter: Record<string, any> = {};
 
-    if (!includeUnpublished) {
+    if (!includeUnpublished && query.includeUnpublished !== true) {
       filter.isPublished = true;
     }
 
@@ -60,7 +60,13 @@ export const tourService = {
     }
 
     if (query.search?.trim()) {
-      filter.$text = { $search: query.search.trim() };
+      const term = query.search.trim();
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { title: { $regex: escaped, $options: "i" } },
+        { slug: { $regex: escaped, $options: "i" } },
+        { overview: { $regex: escaped, $options: "i" } },
+      ];
     }
 
     // Sort order
@@ -195,5 +201,14 @@ export const tourService = {
       throw ApiError.notFound("Tour not found");
     }
     return { success: true, message: `Tour '${tour.title}' deleted successfully` };
+  },
+
+  async deleteToursBatch(ids: string[]) {
+    const result = await Tour.deleteMany({ _id: { $in: ids } });
+    return {
+      deletedCount: result.deletedCount,
+      success: true,
+      message: `Successfully deleted ${result.deletedCount} tour(s)`,
+    };
   },
 };

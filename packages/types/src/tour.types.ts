@@ -105,7 +105,11 @@ export interface ITourFilterQuery {
   sort?: "price_asc" | "price_desc" | "duration_asc" | "duration_desc" | "altitude_desc" | "newest";
   page?: number;
   limit?: number;
+  includeUnpublished?: boolean;
 }
 
 export type CreateTourDTO = Omit<ITour, "id" | "createdAt" | "updatedAt">;
 export type UpdateTourDTO = Partial<CreateTourDTO>;
+export interface BatchDeleteToursDTO {
+  ids: string[];
+}

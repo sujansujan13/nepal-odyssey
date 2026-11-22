@@ -58,3 +58,12 @@ export async function deleteTour(req: Request, res: Response, next: NextFunction
     next(error);
   }
 }
+
+export async function deleteToursBatch(req: Request, res: Response, next: NextFunction) {
+  try {
+    const result = await tourService.deleteToursBatch(req.body.ids as string[]);
+    return res.status(200).json(ApiResponse.success(result, "Tours deleted successfully"));
+  } catch (error) {
+    next(error);
+  }
+}

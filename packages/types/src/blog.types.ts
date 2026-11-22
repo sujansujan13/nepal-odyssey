@@ -41,3 +41,6 @@ export interface IBlog {
 
 export type CreateBlogDTO = Omit<IBlog, "id" | "createdAt" | "updatedAt">;
 export type UpdateBlogDTO = Partial<CreateBlogDTO>;
+export interface BatchDeleteBlogsDTO {
+  ids: string[];
+}
