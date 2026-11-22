@@ -23,6 +23,15 @@ export async function getBlogBySlug(req: Request, res: Response, next: NextFunct
   }
 }
 
+export async function getBlogById(req: Request, res: Response, next: NextFunction) {
+  try {
+    const blog = await blogService.getBlogById(req.params.id as string);
+    return res.status(200).json(ApiResponse.success(blog, "Blog article fetched successfully"));
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function createBlog(req: Request, res: Response, next: NextFunction) {
   try {
     const blog = await blogService.createBlog(req.body);

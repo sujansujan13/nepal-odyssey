@@ -11,6 +11,7 @@ import {
 import {
   listBlogs,
   getBlogBySlug,
+  getBlogById,
   createBlog,
   updateBlog,
   deleteBlog,
@@ -20,6 +21,7 @@ const blogRouter = Router();
 
 // Public routes
 blogRouter.get("/", validate(blogFilterQuerySchema, "query"), listBlogs);
+blogRouter.get("/id/:id", getBlogById);
 blogRouter.get("/:slug", getBlogBySlug);
 
 // Admin / Content Management routes

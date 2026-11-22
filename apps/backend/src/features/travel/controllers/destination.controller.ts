@@ -26,6 +26,15 @@ export async function getDestinationBySlug(req: Request, res: Response, next: Ne
   }
 }
 
+export async function getDestinationById(req: Request, res: Response, next: NextFunction) {
+  try {
+    const destination = await destinationService.getDestinationById(req.params.id as string);
+    return res.status(200).json(ApiResponse.success(destination, "Destination fetched successfully"));
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function createDestination(req: Request, res: Response, next: NextFunction) {
   try {
     const destination = await destinationService.createDestination(req.body);

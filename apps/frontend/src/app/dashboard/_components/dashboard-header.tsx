@@ -24,10 +24,16 @@ interface DashboardHeaderProps {
  */
 function getBreadcrumbTitle(pathname: string): string {
   if (pathname === "/dashboard") return "Overview";
+  if (pathname === "/dashboard/tours/create") return "Add New Tour";
+  if (pathname.startsWith("/dashboard/tours/") && pathname.endsWith("/edit")) return "Edit Tour";
   if (pathname.startsWith("/dashboard/tours")) return "Tours";
+  if (pathname === "/dashboard/destinations/create") return "Add Destination";
+  if (pathname.startsWith("/dashboard/destinations/") && pathname.endsWith("/edit")) return "Edit Destination";
   if (pathname.startsWith("/dashboard/destinations")) return "Destinations";
   if (pathname.startsWith("/dashboard/bookings")) return "Bookings";
   if (pathname.startsWith("/dashboard/inquiries")) return "Inquiries";
+  if (pathname === "/dashboard/blogs/create") return "Write New Blog";
+  if (pathname.startsWith("/dashboard/blogs/") && pathname.endsWith("/edit")) return "Edit Blog";
   if (pathname.startsWith("/dashboard/blogs")) return "Blogs";
   if (pathname.startsWith("/dashboard/sessions")) return "Active Sessions";
   if (pathname.startsWith("/dashboard/security")) return "Connected Accounts";

@@ -76,6 +76,11 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationWit
   return res.data.data!;
 }
 
+export async function getDestinationById(id: string): Promise<IDestination> {
+  const res = await api.get<ApiResponse<IDestination>>(`/api/destinations/id/${id}`);
+  return res.data.data!;
+}
+
 // -----------------------------------------------------------------------------
 // Tours
 // -----------------------------------------------------------------------------
@@ -88,6 +93,11 @@ export async function getTours(query?: ITourFilterQuery): Promise<PaginatedTours
 
 export async function getTourBySlug(slug: string): Promise<TourWithRelatedBlogs> {
   const res = await api.get<ApiResponse<TourWithRelatedBlogs>>(`/api/tours/${slug}`);
+  return res.data.data!;
+}
+
+export async function getTourById(id: string): Promise<ITour> {
+  const res = await api.get<ApiResponse<ITour>>(`/api/tours/id/${id}`);
   return res.data.data!;
 }
 
@@ -112,6 +122,11 @@ export async function getBlogs(params?: {
 
 export async function getBlogBySlug(slug: string): Promise<BlogWithArticles> {
   const res = await api.get<ApiResponse<BlogWithArticles>>(`/api/blogs/${slug}`);
+  return res.data.data!;
+}
+
+export async function getBlogById(id: string): Promise<IBlog> {
+  const res = await api.get<ApiResponse<IBlog>>(`/api/blogs/id/${id}`);
   return res.data.data!;
 }
 
@@ -207,4 +222,18 @@ export async function updateBlogAdmin(id: string, data: Partial<IBlog>): Promise
 
 export async function deleteBlogAdmin(id: string): Promise<void> {
   await api.delete(`/api/blogs/${id}`);
+}
+
+export async function createDestinationAdmin(data: Partial<IDestination>): Promise<IDestination> {
+  const res = await api.post<ApiResponse<IDestination>>("/api/destinations", data);
+  return res.data.data!;
+}
+
+export async function updateDestinationAdmin(id: string, data: Partial<IDestination>): Promise<IDestination> {
+  const res = await api.patch<ApiResponse<IDestination>>(`/api/destinations/${id}`, data);
+  return res.data.data!;
+}
+
+export async function deleteDestinationAdmin(id: string): Promise<void> {
+  await api.delete(`/api/destinations/${id}`);
 }

@@ -48,6 +48,14 @@ export const destinationService = {
     };
   },
 
+  async getDestinationById(id: string) {
+    const destination = await Destination.findById(id).populate("countryId", "name slug code");
+    if (!destination) {
+      throw ApiError.notFound(`Destination with ID '${id}' not found`);
+    }
+    return destination;
+  },
+
   async createDestination(input: CreateDestinationInput) {
     const country = await Country.findById(input.countryId);
     if (!country) {

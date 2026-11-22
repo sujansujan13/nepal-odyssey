@@ -94,6 +94,22 @@ export const blogService = {
     };
   },
 
+  async getBlogById(id: string) {
+    const blog = await Blog.findById(id)
+      .populate("relatedCountryId", "name slug code")
+      .populate("relatedDestinationId", "name slug")
+      .populate(
+        "relatedTourIds",
+        "title slug durationDays maxAltitudeMeters difficulty basePriceUsd coverImage activityType",
+      );
+
+    if (!blog) {
+      throw ApiError.notFound(`Blog article with ID '${id}' not found`);
+    }
+
+    return blog;
+  },
+
   async createBlog(input: CreateBlogInput) {
     const slugExists = await Blog.findOne({ slug: input.slug });
     if (slugExists) {

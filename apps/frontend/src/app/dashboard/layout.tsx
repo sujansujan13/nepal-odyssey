@@ -1,26 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { SidebarProvider } from "@/hooks/use-sidebar";
 import { DashboardHeader } from "./_components/dashboard-header";
 import { DashboardSidebar } from "./_components/dashboard-sidebar";
 
-/**
- * DashboardLayout Shell
- * 
- * Production-grade app shell establishing the dual-pane architecture:
- * 1. SidebarProvider: Global state context managing desktop collapse & mobile drawer.
- * 2. Left Pane (<DashboardSidebar />): Collapsible desktop navigation (w-64 <-> w-16).
- * 3. Right Pane: Scrollable content canvas capped with sticky header and persistent footer.
- * 4. Client-side authentication guard: Redirects stale/unauthenticated sessions to /login.
- */
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, isLoading, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -73,5 +60,23 @@ export default function DashboardLayout({
         </div>
       </div>
     </SidebarProvider>
+  );
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="h-screen bg-zinc-50 dark:bg-zinc-950 animate-pulse flex items-center justify-center">
+          <div className="h-8 w-8 rounded-lg bg-emerald-500/20 animate-spin" />
+        </div>
+      }
+    >
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
   );
 }

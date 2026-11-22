@@ -2,19 +2,26 @@
 
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useDestinations } from "@/hooks/queries/use-travel";
+import { useDestinations, useDeleteDestination } from "@/hooks/queries/use-travel";
 import { TextField } from "@/components/ui";
-import { MapPin, Shield, Calendar, ExternalLink, Search } from "lucide-react";
+import { MapPin, Shield, Calendar, ExternalLink, Search, Plus, Edit3, Trash2 } from "lucide-react";
 
 function DestinationsDashboardContent() {
   const [searchTerm, setSearchTerm] = useState("");
   const { data: destinations = [], isLoading } = useDestinations();
+  const deleteDestinationMutation = useDeleteDestination();
 
   const filtered = destinations.filter(
     (d) =>
       d.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       d.description.toLowerCase().includes(searchTerm.toLowerCase()),
   );
+
+  const handleDelete = async (id: string, name: string) => {
+    if (confirm(`Are you sure you want to delete destination "${name}"?`)) {
+      await deleteDestinationMutation.mutateAsync(id);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -28,6 +35,14 @@ function DestinationsDashboardContent() {
             Explore and manage Himalayan geographical regions, permits, and seasonal access.
           </p>
         </div>
+
+        <Link
+          href="/dashboard/destinations/create"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-semibold text-xs hover:bg-amber-400 transition-colors shadow-xs"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Add Destination</span>
+        </Link>
       </div>
 
       {/* Search Input */}
@@ -92,14 +107,31 @@ function DestinationsDashboardContent() {
 
               <div className="p-4 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 flex items-center justify-between">
                 <span className="font-mono text-[10px] text-zinc-400">/{d.slug}</span>
-                <Link
-                  href={`/destinations/${d.slug}`}
-                  target="_blank"
-                  className="text-xs font-mono text-amber-600 dark:text-amber-400 font-bold hover:underline flex items-center gap-1"
-                >
-                  <span>View Public</span>
-                  <ExternalLink className="h-3 w-3" />
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/destinations/${d.slug}`}
+                    target="_blank"
+                    className="text-xs font-mono text-amber-600 dark:text-amber-400 font-bold hover:underline flex items-center gap-1"
+                  >
+                    <span>View</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                  <Link
+                    href={`/dashboard/destinations/${d.id}/edit`}
+                    title="Edit Destination"
+                    className="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(d.id, d.name)}
+                    title="Delete Destination"
+                    className="p-1 text-zinc-400 hover:text-rose-500 transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

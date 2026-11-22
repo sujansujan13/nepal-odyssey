@@ -7,6 +7,7 @@ import { createDestinationSchema, updateDestinationSchema } from "@starter/valid
 import {
   listDestinations,
   getDestinationBySlug,
+  getDestinationById,
   createDestination,
   updateDestination,
   deleteDestination,
@@ -16,6 +17,7 @@ const destinationRouter = Router();
 
 // Public routes
 destinationRouter.get("/", listDestinations);
+destinationRouter.get("/id/:id", getDestinationById);
 destinationRouter.get("/:slug", getDestinationBySlug);
 
 // Admin / Content Management routes

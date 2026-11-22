@@ -2,62 +2,22 @@
 
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import {
-  useTours,
-  useCountries,
-  useDestinations,
-  useCreateTour,
-  useUpdateTour,
-  useDeleteTour,
-} from "@/hooks/queries/use-travel";
-import {
-  TextField,
-  TextArea,
-  SelectField,
-  ToggleSwitch,
-  MediaUpload,
-  RichTextEditor,
-} from "@/components/ui";
+import { useTours, useDeleteTour } from "@/hooks/queries/use-travel";
+import { TextField } from "@/components/ui";
 import {
   Plus,
   Search,
-  Compass,
   CheckCircle2,
   XCircle,
   Clock,
   Trash2,
   Edit3,
-  X,
   ExternalLink,
 } from "lucide-react";
-import type { ITour } from "@starter/types";
 
 function ToursDashboardContent() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingTour, setEditingTour] = useState<ITour | null>(null);
-
-  // Form Fields
-  const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState("");
-  const [countryId, setCountryId] = useState("");
-  const [destinationId, setDestinationId] = useState("");
-  const [activityType, setActivityType] = useState("trekking");
-  const [difficulty, setDifficulty] = useState("challenging");
-  const [durationDays, setDurationDays] = useState<number>(14);
-  const [maxAltitudeMeters, setMaxAltitudeMeters] = useState<number>(5364);
-  const [basePriceUsd, setBasePriceUsd] = useState<number>(2500);
-  const [coverImage, setCoverImage] = useState("");
-  const [overview, setOverview] = useState("");
-  const [description, setDescription] = useState("");
-  const [isPublished, setIsPublished] = useState(true);
-
   const { data: toursData, isLoading } = useTours({ limit: 100 });
-  const { data: countries = [] } = useCountries();
-  const { data: destinations = [] } = useDestinations();
-
-  const createTourMutation = useCreateTour();
-  const updateTourMutation = useUpdateTour();
   const deleteTourMutation = useDeleteTour();
 
   const tours = toursData?.tours || [];
@@ -65,98 +25,6 @@ function ToursDashboardContent() {
   const filteredTours = tours.filter((t) =>
     t.title.toLowerCase().includes(searchTerm.toLowerCase()),
   );
-
-  const handleOpenCreate = () => {
-    setEditingTour(null);
-    setTitle("");
-    setSlug("");
-    setCountryId(countries[0]?.id || "");
-    setDestinationId(destinations[0]?.id || "");
-    setActivityType("trekking");
-    setDifficulty("challenging");
-    setDurationDays(14);
-    setMaxAltitudeMeters(5364);
-    setBasePriceUsd(2500);
-    setCoverImage("https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=1200");
-    setOverview("A classic high-altitude Himalayan journey through Sherpa valleys.");
-    setDescription("Full detailed expedition dossier with day-by-day pacing.");
-    setIsPublished(true);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEdit = (tour: ITour) => {
-    setEditingTour(tour);
-    setTitle(tour.title);
-    setSlug(tour.slug);
-    setCountryId(typeof tour.countryId === "object" ? (tour.countryId as any)._id : tour.countryId);
-    setDestinationId(
-      typeof tour.destinationId === "object"
-        ? (tour.destinationId as any)._id
-        : tour.destinationId,
-    );
-    setActivityType(tour.activityType);
-    setDifficulty(tour.difficulty);
-    setDurationDays(tour.durationDays);
-    setMaxAltitudeMeters(tour.maxAltitudeMeters);
-    setBasePriceUsd(tour.basePriceUsd);
-    setCoverImage(tour.coverImage);
-    setOverview(tour.overview || "");
-    setDescription(tour.overview || "");
-    setIsPublished(tour.isPublished);
-    setIsModalOpen(true);
-  };
-
-  const handleSaveTour = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const payload = {
-      title,
-      slug: slug || title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      countryId: countryId || countries[0]?.id,
-      destinationId: destinationId || destinations[0]?.id,
-      activityType: activityType as any,
-      difficulty: difficulty as any,
-      durationDays: Number(durationDays),
-      maxAltitudeMeters: Number(maxAltitudeMeters),
-      basePriceUsd: Number(basePriceUsd),
-      coverImage,
-      overview: description || overview,
-      isPublished,
-      isFeatured: false,
-      groupSizeMin: 1,
-      groupSizeMax: 12,
-      galleryImages: [],
-      startingPoint: "Kathmandu",
-      endingPoint: "Kathmandu",
-      bestSeasons: ["Spring", "Autumn"],
-      highlights: [
-        "Personal Sherpa guidance",
-        "Comprehensive altitude acclimatization pacing",
-        "Panoramic Himalayan vistas",
-      ],
-      included: ["All teahouse lodges", "National park permits", "Internal flights"],
-      excluded: ["International airfare", "Travel insurance", "Personal gear"],
-      itinerary: [
-        {
-          dayNumber: 1,
-          title: "Arrival in Kathmandu (1,400m)",
-          description: "Arrival at Tribhuvan International Airport and transfer to hotel.",
-          elevationMeters: 1400,
-        },
-      ],
-    };
-
-    try {
-      if (editingTour) {
-        await updateTourMutation.mutateAsync({ id: editingTour.id, data: payload });
-      } else {
-        await createTourMutation.mutateAsync(payload);
-      }
-      setIsModalOpen(false);
-    } catch {
-      // Handled by mutation error
-    }
-  };
 
   const handleDelete = async (id: string, tourTitle: string) => {
     if (confirm(`Are you sure you want to delete "${tourTitle}"?`)) {
@@ -177,14 +45,13 @@ function ToursDashboardContent() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenCreate}
+        <Link
+          href="/dashboard/tours/create"
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-semibold text-xs hover:bg-amber-400 transition-colors shadow-sm"
         >
           <Plus className="h-4 w-4" />
           <span>Add Tour</span>
-        </button>
+        </Link>
       </div>
 
       {/* Search Input */}
@@ -277,14 +144,13 @@ function ToursDashboardContent() {
                         >
                           <ExternalLink className="h-4 w-4" />
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEdit(t)}
-                          title="Edit"
+                        <Link
+                          href={`/dashboard/tours/${t.id}/edit`}
+                          title="Edit Tour"
                           className="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
                         >
                           <Edit3 className="h-4 w-4" />
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => handleDelete(t.id, t.title)}
@@ -302,159 +168,6 @@ function ToursDashboardContent() {
           </table>
         </div>
       </div>
-
-      {/* Create / Edit Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-6 right-6 p-2 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="mb-6">
-              <span className="text-xs font-mono uppercase text-amber-500 font-bold">
-                {editingTour ? "Update Tour" : "New Tour"}
-              </span>
-              <h2 className="font-serif text-2xl font-bold text-zinc-900 dark:text-white mt-1">
-                {editingTour ? editingTour.title : "Create Tour"}
-              </h2>
-            </div>
-
-            <form onSubmit={handleSaveTour} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <TextField
-                  label="Tour Title"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-
-                <TextField
-                  label="Slug"
-                  prefix="/"
-                  placeholder="auto-generated"
-                  value={slug}
-                  onChange={(e) => setSlug(e.target.value)}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <SelectField
-                  label="Activity Style"
-                  value={activityType}
-                  onChange={(e) => setActivityType(e.target.value)}
-                  options={[
-                    { value: "trekking", label: "Trekking" },
-                    { value: "peak_climbing", label: "Peak Climbing" },
-                    { value: "cultural_tour", label: "Cultural Tour" },
-                    { value: "helicopter_tour", label: "Helicopter Tour" },
-                    { value: "wildlife_safari", label: "Wildlife Safari" },
-                  ]}
-                />
-
-                <SelectField
-                  label="Difficulty Grade"
-                  value={difficulty}
-                  onChange={(e) => setDifficulty(e.target.value)}
-                  options={[
-                    { value: "easy", label: "Easy" },
-                    { value: "moderate", label: "Moderate" },
-                    { value: "challenging", label: "Challenging" },
-                    { value: "strenuous", label: "Strenuous" },
-                    { value: "extreme", label: "Extreme" },
-                  ]}
-                />
-
-                <TextField
-                  label="Duration"
-                  type="number"
-                  min={1}
-                  max={60}
-                  suffix="days"
-                  value={durationDays}
-                  onChange={(e) => setDurationDays(Number(e.target.value))}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <TextField
-                  label="Max Altitude"
-                  type="number"
-                  suffix="m"
-                  value={maxAltitudeMeters}
-                  onChange={(e) => setMaxAltitudeMeters(Number(e.target.value))}
-                />
-
-                <TextField
-                  label="Base Price"
-                  type="number"
-                  prefix="$"
-                  suffix="USD"
-                  value={basePriceUsd}
-                  onChange={(e) => setBasePriceUsd(Number(e.target.value))}
-                />
-
-                <div className="pt-6">
-                  <ToggleSwitch
-                    label="Published"
-                    description="Visible on public website"
-                    checked={isPublished}
-                    onChange={(e) => setIsPublished(e.target.checked)}
-                  />
-                </div>
-              </div>
-
-              {/* Media Upload Component (Hero configuration) */}
-              <MediaUpload
-                label="Cover Image"
-                required
-                configuration="hero"
-                value={coverImage}
-                onChange={(val) => setCoverImage(typeof val === "string" ? val : val[0] || "")}
-              />
-
-              <TextArea
-                label="Brief Overview"
-                rows={2}
-                showCount
-                maxLength={300}
-                value={overview}
-                onChange={(e) => setOverview(e.target.value)}
-              />
-
-              {/* Rich-Text Editor */}
-              <RichTextEditor
-                label="Detailed Itinerary & Overview (Rich-Text Markdown)"
-                value={description}
-                onChange={setDescription}
-              />
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200 dark:border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={createTourMutation.isPending || updateTourMutation.isPending}
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-semibold text-xs hover:bg-amber-400 disabled:opacity-50"
-                >
-                  {createTourMutation.isPending || updateTourMutation.isPending
-                    ? "Saving..."
-                    : "Save Tour"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

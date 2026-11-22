@@ -13,3 +13,4 @@ export * from "./alert";
 export * from "./table";
 export * from "./pagination";
 export * from "./file-dropzone";
+export * from "./list-input";
