@@ -5,15 +5,45 @@ import Link from "next/link";
 import { useTours, useDeleteTour } from "@/hooks/queries/use-travel";
 import { TextField } from "@/components/ui";
 import {
+  TableContainer,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableEmpty,
+  TableSkeleton,
+} from "@/components/ui/table";
+import {
   Plus,
   Search,
-  CheckCircle2,
-  XCircle,
   Clock,
   Trash2,
   Edit3,
   ExternalLink,
+  Compass,
+  Mountain,
+  Sparkles,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+function getDifficultyBadge(difficulty: string) {
+  switch (difficulty) {
+    case "easy":
+      return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20";
+    case "moderate":
+      return "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20";
+    case "challenging":
+      return "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20";
+    case "strenuous":
+      return "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20";
+    case "extreme":
+      return "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20";
+    default:
+      return "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700";
+  }
+}
 
 function ToursDashboardContent() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -22,9 +52,14 @@ function ToursDashboardContent() {
 
   const tours = toursData?.tours || [];
 
-  const filteredTours = tours.filter((t) =>
-    t.title.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const filteredTours = tours.filter((t) => {
+    if (!searchTerm.trim()) return true;
+    const term = searchTerm.toLowerCase();
+    const titleMatch = t.title.toLowerCase().includes(term);
+    const slugMatch = t.slug.toLowerCase().includes(term);
+    const activityMatch = t.activityType.toLowerCase().includes(term);
+    return titleMatch || slugMatch || activityMatch;
+  });
 
   const handleDelete = async (id: string, tourTitle: string) => {
     if (confirm(`Are you sure you want to delete "${tourTitle}"?`)) {
@@ -54,10 +89,10 @@ function ToursDashboardContent() {
         </Link>
       </div>
 
-      {/* Search Input */}
+      {/* Search Filter */}
       <div className="max-w-md">
         <TextField
-          placeholder="Filter tours by title..."
+          placeholder="Filter tours by title or activity..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           leftIcon={<Search className="h-4 w-4" />}
@@ -66,108 +101,174 @@ function ToursDashboardContent() {
         />
       </div>
 
-      {/* Tours Table */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-50 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-zinc-800 font-mono text-zinc-500 uppercase tracking-wider">
-              <tr>
-                <th className="py-3.5 px-4">Tour</th>
-                <th className="py-3.5 px-4">Grade & Style</th>
-                <th className="py-3.5 px-4">Duration & Alt</th>
-                <th className="py-3.5 px-4">Price</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800 font-medium">
-              {filteredTours.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-zinc-500 font-mono">
-                    No tours found.
-                  </td>
-                </tr>
-              ) : (
-                filteredTours.map((t) => (
-                  <tr key={t.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/40 transition-colors">
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-3">
+      {/* Modern UI Table Component */}
+      <TableContainer>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[340px]">Tour Dossier</TableHead>
+              <TableHead>Grade & Style</TableHead>
+              <TableHead>Duration & Alt</TableHead>
+              <TableHead>Base Price</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableSkeleton columns={6} rows={5} />
+            ) : filteredTours.length === 0 ? (
+              <TableEmpty
+                colSpan={6}
+                icon={Compass}
+                title={searchTerm ? "No matching tours found" : "No tours published yet"}
+                description={
+                  searchTerm
+                    ? `No tours matched your query "${searchTerm}". Try a different term or clear the filter.`
+                    : "Create your first Himalayan expedition tour to populate the public catalog."
+                }
+                action={
+                  !searchTerm ? (
+                    <Link
+                      href="/dashboard/tours/create"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs hover:bg-amber-400 transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Create Tour</span>
+                    </Link>
+                  ) : undefined
+                }
+              />
+            ) : (
+              filteredTours.map((t) => (
+                <TableRow key={t.id}>
+                  {/* Tour Dossier & Thumbnail */}
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="relative h-12 w-16 rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0 border border-zinc-200 dark:border-zinc-800">
                         <img
                           src={t.coverImage}
                           alt={t.title}
-                          className="h-10 w-14 rounded-lg object-cover shrink-0"
+                          className="h-full w-full object-cover object-center"
                         />
-                        <div>
-                          <div className="font-bold text-zinc-900 dark:text-white line-clamp-1">
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <Link
+                            href={`/dashboard/tours/${t.id}/edit`}
+                            className="font-semibold text-zinc-900 dark:text-white hover:text-amber-600 dark:hover:text-amber-400 transition-colors line-clamp-1"
+                          >
                             {t.title}
-                          </div>
-                          <div className="font-mono text-[10px] text-zinc-400">/{t.slug}</div>
+                          </Link>
+                          {t.isFeatured && (
+                            <span
+                              title="Featured Flagship Tour"
+                              className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-mono font-bold"
+                            >
+                              <Sparkles className="h-2.5 w-2.5" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 truncate">
+                          /{t.slug}
                         </div>
                       </div>
-                    </td>
-                    <td className="py-4 px-4 capitalize">
-                      <span className="text-zinc-700 dark:text-zinc-300 block">{t.difficulty}</span>
-                      <span className="text-[10px] font-mono text-zinc-500">
-                        {t.activityType.replace("_", " ")}
+                    </div>
+                  </TableCell>
+
+                  {/* Difficulty & Activity Style */}
+                  <TableCell>
+                    <div className="space-y-1">
+                      <span
+                        className={cn(
+                          "inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase border",
+                          getDifficultyBadge(t.difficulty),
+                        )}
+                      >
+                        {t.difficulty}
                       </span>
-                    </td>
-                    <td className="py-4 px-4 font-mono">
-                      <div className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
-                        <Clock className="h-3 w-3 text-amber-500" />
+                      <div className="text-[11px] font-mono text-zinc-500 capitalize">
+                        {t.activityType.replace("_", " ")}
+                      </div>
+                    </div>
+                  </TableCell>
+
+                  {/* Duration & Max Elevation */}
+                  <TableCell>
+                    <div className="space-y-0.5 font-mono text-xs">
+                      <div className="flex items-center gap-1.5 text-zinc-800 dark:text-zinc-200 font-medium">
+                        <Clock className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                         <span>{t.durationDays} Days</span>
                       </div>
-                      <div className="text-[10px] text-zinc-500">
-                        Max {t.maxAltitudeMeters.toLocaleString()}m
+                      <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+                        <Mountain className="h-3 w-3 text-zinc-400 shrink-0" />
+                        <span>{t.maxAltitudeMeters.toLocaleString()}m</span>
                       </div>
-                    </td>
-                    <td className="py-4 px-4 font-mono font-bold text-zinc-900 dark:text-white">
-                      ${t.basePriceUsd?.toLocaleString()} USD
-                    </td>
-                    <td className="py-4 px-4">
-                      {t.isPublished ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                          <CheckCircle2 className="h-3 w-3" /> Published
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                          <XCircle className="h-3 w-3" /> Draft
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-4 px-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Link
-                          href={`/tours/${t.slug}`}
-                          target="_blank"
-                          title="View on site"
-                          className="p-1.5 text-zinc-400 hover:text-amber-500 transition-colors"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                        </Link>
-                        <Link
-                          href={`/dashboard/tours/${t.id}/edit`}
-                          title="Edit Tour"
-                          className="p-1.5 text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-                        >
-                          <Edit3 className="h-4 w-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(t.id, t.title)}
-                          title="Delete"
-                          className="p-1.5 text-zinc-400 hover:text-rose-500 transition-colors"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                    </div>
+                  </TableCell>
+
+                  {/* Pricing */}
+                  <TableCell>
+                    <div className="font-mono">
+                      <span className="font-bold text-sm text-zinc-900 dark:text-white">
+                        ${t.basePriceUsd?.toLocaleString()}
+                      </span>
+                      <span className="text-[10px] text-zinc-500 ml-1">USD</span>
+                    </div>
+                    <div className="text-[10px] text-zinc-400 font-mono">
+                      {t.startingPoint || "Kathmandu"}
+                    </div>
+                  </TableCell>
+
+                  {/* Publication Status */}
+                  <TableCell>
+                    {t.isPublished ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+                        <span>Published</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
+                        <span>Draft</span>
+                      </span>
+                    )}
+                  </TableCell>
+
+                  {/* Actions */}
+                  <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <Link
+                        href={`/tours/${t.slug}`}
+                        target="_blank"
+                        title="View Public Dossier"
+                        className="p-2 rounded-lg text-zinc-400 hover:text-amber-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href={`/dashboard/tours/${t.id}/edit`}
+                        title="Edit Tour"
+                        className="p-2 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        <Edit3 className="h-4 w-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(t.id, t.title)}
+                        title="Delete Tour"
+                        className="p-2 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </div>
   );
 }
