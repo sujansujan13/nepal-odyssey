@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useTours, useDeleteTour, useDeleteToursBatch } from "@/hooks/queries/use-travel";
-import { TextField, Checkbox, BatchActionBar } from "@/components/ui";
+import { TextField, Checkbox, BatchActionBar, toast } from "@/components/ui";
 import {
   TableContainer,
   Table,
@@ -94,7 +94,11 @@ function ToursDashboardContent() {
 
   const handleDeleteSingle = async (id: string, tourTitle: string) => {
     if (confirm(`Are you sure you want to delete "${tourTitle}"?`)) {
-      await deleteTourMutation.mutateAsync(id);
+      toast.promise(deleteTourMutation.mutateAsync(id), {
+        loading: `Deleting "${tourTitle}"...`,
+        success: `Tour "${tourTitle}" deleted.`,
+        error: "Failed to delete tour.",
+      });
     }
   };
 
@@ -104,7 +108,11 @@ function ToursDashboardContent() {
         `Are you sure you want to delete ${selectedCount} selected tour(s)? This action cannot be undone.`,
       )
     ) {
-      await deleteBatchMutation.mutateAsync(selectedIds);
+      toast.promise(deleteBatchMutation.mutateAsync(selectedIds), {
+        loading: `Deleting ${selectedCount} selected tours...`,
+        success: `${selectedCount} tours deleted successfully.`,
+        error: "Failed to delete selected tours.",
+      });
       clearSelection();
     }
   };

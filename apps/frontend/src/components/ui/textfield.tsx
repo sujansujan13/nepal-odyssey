@@ -1,3 +1,5 @@
+"use client";
+
 import React, { forwardRef, useState } from "react";
 import { Eye, EyeOff, AlertCircle, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";

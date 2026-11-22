@@ -13,6 +13,7 @@ export * from "./alert";
 export * from "./table";
 export * from "./batch-action-bar";
 export * from "./tabs";
+export * from "./toaster";
 export * from "./pagination";
 export * from "./file-dropzone";
 export * from "./list-input";

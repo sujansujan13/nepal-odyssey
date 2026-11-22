@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useBlogs, useDeleteBlog, useDeleteBlogsBatch } from "@/hooks/queries/use-travel";
-import { TextField, Checkbox, BatchActionBar } from "@/components/ui";
+import { TextField, Checkbox, BatchActionBar, toast } from "@/components/ui";
 import {
   TableContainer,
   Table,
@@ -76,7 +76,11 @@ function BlogsDashboardContent() {
 
   const handleDeleteSingle = async (id: string, blogTitle: string) => {
     if (confirm(`Are you sure you want to delete "${blogTitle}"?`)) {
-      await deleteBlogMutation.mutateAsync(id);
+      toast.promise(deleteBlogMutation.mutateAsync(id), {
+        loading: `Deleting "${blogTitle}"...`,
+        success: `Article "${blogTitle}" deleted.`,
+        error: "Failed to delete article.",
+      });
     }
   };
 
@@ -86,7 +90,11 @@ function BlogsDashboardContent() {
         `Are you sure you want to delete ${selectedCount} selected article(s)? This action cannot be undone.`,
       )
     ) {
-      await deleteBatchMutation.mutateAsync(selectedIds);
+      toast.promise(deleteBatchMutation.mutateAsync(selectedIds), {
+        loading: `Deleting ${selectedCount} selected articles...`,
+        success: `${selectedCount} articles deleted successfully.`,
+        error: "Failed to delete selected articles.",
+      });
       clearSelection();
     }
   };

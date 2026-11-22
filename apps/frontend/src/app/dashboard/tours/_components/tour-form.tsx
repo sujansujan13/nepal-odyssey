@@ -9,6 +9,7 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
+  toast,
 } from "@/components/ui";
 import {
   useCreateTour,
@@ -191,21 +192,26 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
         ) || [],
     };
 
-    try {
-      if (isEdit && initialData?.id) {
-        await updateTourMutation.mutateAsync({
-          id: initialData.id,
-          data: payload,
-        });
-      } else {
-        await createTourMutation.mutateAsync(payload);
-      }
-      router.push("/dashboard/tours");
-    } catch (err: any) {
-      setFormError(
-        err?.message || "Failed to persist tour. Please check the inputs.",
-      );
-    }
+    const promise =
+      isEdit && initialData?.id
+        ? updateTourMutation.mutateAsync({
+            id: initialData.id,
+            data: payload,
+          })
+        : createTourMutation.mutateAsync(payload);
+
+    toast.promise(promise, {
+      loading: isEdit ? "Updating expedition dossier..." : "Publishing new tour...",
+      success: () => {
+        router.push("/dashboard/tours");
+        return `Tour "${values.title}" has been successfully ${isEdit ? "updated" : "published"}!`;
+      },
+      error: (err: any) => {
+        const msg = err?.message || "Failed to persist tour. Please check inputs.";
+        setFormError(msg);
+        return msg;
+      },
+    });
   };
 
   const isPending =
@@ -215,6 +221,7 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
     <FormProvider {...methods}>
       <form
         onSubmit={handleSubmit(onSubmit, (errs) => {
+          toast.error("Please complete the required fields in the highlighted tabs.");
           // Switch to the first tab that has an error on invalid submit
           if (errs.title || errs.slug || errs.countryId || errs.destinationId) {
             setActiveTab("overview");
