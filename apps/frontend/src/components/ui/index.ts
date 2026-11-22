@@ -11,6 +11,8 @@ export * from "./card";
 export * from "./modal";
 export * from "./alert";
 export * from "./table";
+export * from "./batch-action-bar";
+export * from "./tabs";
 export * from "./pagination";
 export * from "./file-dropzone";
 export * from "./list-input";

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useBlogs, useDeleteBlog, useDeleteBlogsBatch } from "@/hooks/queries/use-travel";
-import { TextField, Checkbox } from "@/components/ui";
+import { TextField, Checkbox, BatchActionBar } from "@/components/ui";
 import {
   TableContainer,
   Table,
@@ -132,34 +132,28 @@ function BlogsDashboardContent() {
           />
         </div>
 
-        {/* Selected Items Batch Actions Bar */}
-        {selectedCount > 0 && (
-          <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs animate-in fade-in duration-150">
-            <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
-              {selectedCount} article(s) selected
-            </span>
-
-            <button
-              type="button"
-              onClick={handleDeleteBatch}
-              disabled={deleteBatchMutation.isPending}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs transition-colors shadow-xs disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>{deleteBatchMutation.isPending ? "Deleting..." : "Delete Selected"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={clearSelection}
-              className="p-1 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
-              title="Clear Selection"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        )}
       </div>
+
+      {/* Floating Bottom Batch Actions Dock */}
+      <BatchActionBar
+        selectedCount={selectedCount}
+        itemLabel="article"
+        onClear={clearSelection}
+      >
+        <button
+          type="button"
+          onClick={handleDeleteBatch}
+          disabled={deleteBatchMutation.isPending}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs transition-colors shadow-xs disabled:opacity-50"
+        >
+          {deleteBatchMutation.isPending ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Trash2 className="h-3.5 w-3.5" />
+          )}
+          <span>{deleteBatchMutation.isPending ? "Deleting..." : "Delete Selected"}</span>
+        </button>
+      </BatchActionBar>
 
       {/* Modern UI Table Component */}
       <TableContainer>

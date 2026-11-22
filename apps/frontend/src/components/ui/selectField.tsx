@@ -76,7 +76,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-mono uppercase tracking-wider text-zinc-600 dark:text-zinc-300 font-semibold select-none"
+            className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 select-none"
           >
             {label}
             {required && <span className="text-rose-500 ml-1 font-sans">*</span>}
@@ -102,7 +102,7 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
               error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
             }
             className={cn(
-              "w-full h-11 rounded-xl bg-white dark:bg-zinc-900 border text-sm text-zinc-900 dark:text-zinc-100",
+              "w-full h-9.5 sm:h-10 rounded-xl bg-white dark:bg-zinc-900 border text-xs sm:text-sm text-zinc-900 dark:text-zinc-100",
               "transition-all duration-200 outline-none appearance-none cursor-pointer pr-10",
               "focus:ring-2 focus:ring-offset-1 focus:ring-offset-white dark:focus:ring-offset-zinc-950",
               "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-zinc-100 dark:disabled:bg-zinc-800/40",

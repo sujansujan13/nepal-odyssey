@@ -52,11 +52,6 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             {children}
           </main>
-
-          {/* Persistent Bottom Footer */}
-          <footer className="border-t border-zinc-200 dark:border-zinc-800/60 py-6 text-center text-xs text-zinc-500 font-mono px-4 mt-auto">
-            express-mongo-next-starter • Authenticated Session Center
-          </footer>
         </div>
       </div>
     </SidebarProvider>

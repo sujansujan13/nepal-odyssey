@@ -76,7 +76,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
             {label ? (
               <label
                 htmlFor={inputId}
-                className="block text-xs font-mono uppercase tracking-wider text-zinc-600 dark:text-zinc-300 font-semibold select-none"
+                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 select-none"
               >
                 {label}
                 {required && <span className="text-rose-500 ml-1 font-sans">*</span>}
@@ -107,7 +107,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
               error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
             }
             className={cn(
-              "w-full p-3.5 rounded-xl bg-white dark:bg-zinc-900 border text-sm text-zinc-900 dark:text-zinc-100",
+              "w-full p-3 rounded-xl bg-white dark:bg-zinc-900 border text-xs sm:text-sm text-zinc-900 dark:text-zinc-100",
               "placeholder:text-zinc-400 dark:placeholder:text-zinc-500",
               "transition-all duration-200 outline-none resize-y leading-relaxed",
               "focus:ring-2 focus:ring-offset-1 focus:ring-offset-white dark:focus:ring-offset-zinc-950",
