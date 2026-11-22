@@ -6,6 +6,10 @@ import {
   Shield,
   Terminal,
   Compass,
+  MapPin,
+  CalendarCheck2,
+  MailQuestion,
+  BookOpenText,
 } from "lucide-react";
 import { PERMISSIONS, type Permission } from "@starter/types";
 
@@ -27,6 +31,8 @@ export interface NavItem {
   badgeVariant?: "default" | "success" | "purple" | "amber";
   /** Required RBAC permission; hides item if user lacks permission */
   requiredPermission?: Permission;
+  /** Required exact role (e.g. 'superadmin'); hides item if user lacks role */
+  requiredRole?: string;
   /** Whether link opens in a new tab */
   external?: boolean;
 }
@@ -37,8 +43,10 @@ export interface NavItem {
 export interface NavGroup {
   /** Unique category identifier */
   id: string;
-  /** Group title rendered as uppercase section label (e.g. "PLATFORM", "SECURITY") */
+  /** Group title rendered as uppercase section label (e.g. "PLATFORM", "WEBSITE") */
   title: string;
+  /** Required exact role for the entire group */
+  requiredRole?: string;
   /** Child navigation items */
   items: NavItem[];
 }
@@ -47,8 +55,12 @@ export interface NavGroup {
  * Master Navigation Matrix
  * 
  * Central declarative source of truth for dashboard navigation.
- * To add new domain features (e.g. Travel Packages, Blog, Bookings),
- * simply add an item or section to this array.
+ * Sequence:
+ * 1. Platform (Overview)
+ * 2. Website (Tours, Destinations, Bookings, Inquiries, Blogs)
+ * 3. Security & Devices (Active Sessions, Connected Accounts)
+ * 4. Administration (Admin Console)
+ * 5. Root Enclave (Superadmin only)
  */
 export const DASHBOARD_NAV_GROUPS: NavGroup[] = [
   {
@@ -61,7 +73,47 @@ export const DASHBOARD_NAV_GROUPS: NavGroup[] = [
         icon: LayoutDashboard,
         isActive: (pathname) => pathname === "/dashboard",
       },
-      // [PROJECT-CUSTOMIZATION]: Add future platform-level pages here (e.g. Analytics, Notifications)
+    ],
+  },
+  {
+    id: "website",
+    title: "Website",
+    items: [
+      {
+        label: "Tours",
+        href: "/dashboard/tours",
+        icon: Compass,
+        isActive: (pathname) => pathname.startsWith("/dashboard/tours"),
+        requiredPermission: PERMISSIONS.TRAVEL_CONTENT_MANAGE,
+      },
+      {
+        label: "Destinations",
+        href: "/dashboard/destinations",
+        icon: MapPin,
+        isActive: (pathname) => pathname.startsWith("/dashboard/destinations"),
+        requiredPermission: PERMISSIONS.TRAVEL_CONTENT_MANAGE,
+      },
+      {
+        label: "Bookings",
+        href: "/dashboard/bookings",
+        icon: CalendarCheck2,
+        isActive: (pathname) => pathname.startsWith("/dashboard/bookings"),
+        requiredPermission: PERMISSIONS.BOOKINGS_READ_ANY,
+      },
+      {
+        label: "Inquiries",
+        href: "/dashboard/inquiries",
+        icon: MailQuestion,
+        isActive: (pathname) => pathname.startsWith("/dashboard/inquiries"),
+        requiredPermission: PERMISSIONS.INQUIRIES_MANAGE,
+      },
+      {
+        label: "Blogs",
+        href: "/dashboard/blogs",
+        icon: BookOpenText,
+        isActive: (pathname) => pathname.startsWith("/dashboard/blogs"),
+        requiredPermission: PERMISSIONS.TRAVEL_CONTENT_MANAGE,
+      },
     ],
   },
   {
@@ -83,7 +135,7 @@ export const DASHBOARD_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "governance",
+    id: "administration",
     title: "Administration",
     items: [
       {
@@ -93,15 +145,13 @@ export const DASHBOARD_NAV_GROUPS: NavGroup[] = [
         isActive: (pathname) => pathname.startsWith("/dashboard/admin"),
         requiredPermission: PERMISSIONS.USERS_READ,
       },
-      {
-        label: "Expedition CMS",
-        href: "/admin",
-        icon: Compass,
-        isActive: (pathname) => pathname.startsWith("/admin"),
-        badge: "CMS",
-        badgeVariant: "amber",
-        requiredPermission: PERMISSIONS.TRAVEL_CONTENT_MANAGE,
-      },
+    ],
+  },
+  {
+    id: "root-enclave",
+    title: "Root Enclave",
+    requiredRole: "superadmin",
+    items: [
       {
         label: "Root Enclave",
         href: "/superadmin",
@@ -109,7 +159,7 @@ export const DASHBOARD_NAV_GROUPS: NavGroup[] = [
         isActive: (pathname) => pathname.startsWith("/superadmin"),
         badge: "Root",
         badgeVariant: "purple",
-        requiredPermission: PERMISSIONS.ROLES_MANAGE,
+        requiredRole: "superadmin",
       },
     ],
   },
@@ -131,19 +181,27 @@ export function isNavItemActive(item: NavItem, pathname: string): boolean {
 }
 
 /**
- * Helper to filter navigation groups based on current user permissions.
+ * Helper to filter navigation groups based on current user permissions and role.
  * Prunes unauthorized items and automatically drops empty groups.
  */
 export function filterNavGroupsByPermissions(
   groups: NavGroup[],
   can: (permission: Permission) => boolean,
+  role?: string | null,
 ): NavGroup[] {
   return groups
+    .filter((group) => !group.requiredRole || group.requiredRole === role)
     .map((group) => ({
       ...group,
-      items: group.items.filter(
-        (item) => !item.requiredPermission || can(item.requiredPermission),
-      ),
+      items: group.items.filter((item) => {
+        if (item.requiredRole && item.requiredRole !== role) {
+          return false;
+        }
+        if (item.requiredPermission && !can(item.requiredPermission)) {
+          return false;
+        }
+        return true;
+      }),
     }))
     .filter((group) => group.items.length > 0);
 }

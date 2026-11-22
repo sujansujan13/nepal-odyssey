@@ -3,35 +3,41 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useAdminBookings, useUpdateBookingStatus } from "@/hooks/queries/use-travel";
+import { TextField, SelectField } from "@/components/ui";
 import {
   CalendarCheck2,
-  Clock,
-  ShieldCheck,
-  CheckCircle,
-  XCircle,
-  ExternalLink,
-  Filter,
-  DollarSign,
   Users,
+  ExternalLink,
+  Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const STATUS_FILTERS = [
-  { id: "all", label: "All Reservations" },
+  { id: "all", label: "All Bookings" },
   { id: "pending", label: "Pending" },
   { id: "confirmed", label: "Confirmed" },
   { id: "completed", label: "Completed" },
   { id: "cancelled", label: "Cancelled" },
 ];
 
-function BookingsAdminContent() {
+function BookingsDashboardContent() {
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  const [searchTerm, setSearchTerm] = useState("");
   const filterParam = selectedStatus === "all" ? undefined : selectedStatus;
 
   const { data, isLoading } = useAdminBookings({ status: filterParam, limit: 100 });
   const updateStatusMutation = useUpdateBookingStatus();
 
   const bookings = data?.bookings || [];
+
+  const filteredBookings = bookings.filter((b) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    const refMatch = b.bookingReference.toLowerCase().includes(term);
+    const nameMatch = b.leadTraveler.fullName.toLowerCase().includes(term);
+    const emailMatch = b.leadTraveler.email.toLowerCase().includes(term);
+    return refMatch || nameMatch || emailMatch;
+  });
 
   const handleUpdateStatus = async (
     id: string,
@@ -48,60 +54,75 @@ function BookingsAdminContent() {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Title */}
-      <div>
-        <div className="text-[11px] font-mono uppercase tracking-widest text-amber-500 font-bold mb-1">
-          Guest Reservations & Manifests
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-serif">
+            Bookings
+          </h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Track guest reservations, manage expedition manifests, and update payment statuses.
+          </p>
         </div>
-        <h1 className="font-serif text-3xl font-bold text-zinc-900 dark:text-white">
-          Bookings Management
-        </h1>
       </div>
 
-      {/* Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2 pb-2">
-        {STATUS_FILTERS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => setSelectedStatus(s.id)}
-            className={cn(
-              "px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all",
-              selectedStatus === s.id
-                ? "bg-amber-500 text-zinc-950 font-bold shadow-sm shadow-amber-500/20"
-                : "bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-amber-500",
-            )}
-          >
-            {s.label}
-          </button>
-        ))}
+      {/* Filter Tabs & Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {STATUS_FILTERS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSelectedStatus(s.id)}
+              className={cn(
+                "px-3.5 py-1.5 rounded-xl text-xs font-mono transition-all",
+                selectedStatus === s.id
+                  ? "bg-amber-500 text-zinc-950 font-bold shadow-xs shadow-amber-500/20"
+                  : "bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-amber-500",
+              )}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="max-w-xs w-full">
+          <TextField
+            placeholder="Search reference or guest..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            leftIcon={<Search className="h-4 w-4" />}
+            clearable={Boolean(searchTerm)}
+            onClear={() => setSearchTerm("")}
+          />
+        </div>
       </div>
 
       {/* Bookings Table */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-zinc-50 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-zinc-800 font-mono text-zinc-500 uppercase tracking-wider">
               <tr>
-                <th className="py-3.5 px-4">Reference & Traveler</th>
+                <th className="py-3.5 px-4">Reference & Guest</th>
                 <th className="py-3.5 px-4">Expedition</th>
                 <th className="py-3.5 px-4">Dates & Size</th>
-                <th className="py-3.5 px-4">Investment & Deposit</th>
+                <th className="py-3.5 px-4">Investment</th>
                 <th className="py-3.5 px-4">Booking Status</th>
                 <th className="py-3.5 px-4">Payment</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800 font-medium">
-              {bookings.length === 0 ? (
+              {filteredBookings.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-zinc-500 font-mono">
-                    No reservations matching current filter.
+                    No bookings matching criteria.
                   </td>
                 </tr>
               ) : (
-                bookings.map((b) => {
+                filteredBookings.map((b) => {
                   const tour = typeof b.tourId === "object" ? (b.tourId as any) : null;
 
                   return (
@@ -195,10 +216,10 @@ function BookingsAdminContent() {
   );
 }
 
-export default function BookingsAdminPage() {
+export default function BookingsDashboardPage() {
   return (
     <Suspense fallback={<div className="h-96 rounded-2xl bg-zinc-200 dark:bg-zinc-800 animate-pulse" />}>
-      <BookingsAdminContent />
+      <BookingsDashboardContent />
     </Suspense>
   );
 }

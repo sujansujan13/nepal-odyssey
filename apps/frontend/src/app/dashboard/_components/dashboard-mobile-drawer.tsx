@@ -25,11 +25,12 @@ import {
 export function DashboardMobileDrawer() {
   const pathname = usePathname();
   const { isMobileOpen, closeMobile } = useSidebar();
-  const { can } = usePermission();
+  const { can, role } = usePermission();
 
   const authorizedGroups = filterNavGroupsByPermissions(
     DASHBOARD_NAV_GROUPS,
     can,
+    role,
   );
 
   // Close drawer on Escape key

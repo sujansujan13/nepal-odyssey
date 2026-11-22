@@ -26,12 +26,13 @@ import {
 export function DashboardSidebar() {
   const pathname = usePathname();
   const { isCollapsed, toggleCollapse } = useSidebar();
-  const { can } = usePermission();
+  const { can, role } = usePermission();
 
-  // Filter groups based on the operator's actual permissions
+  // Filter groups based on the operator's actual permissions and role
   const authorizedGroups = filterNavGroupsByPermissions(
     DASHBOARD_NAV_GROUPS,
     can,
+    role,
   );
 
   return (
