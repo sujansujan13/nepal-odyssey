@@ -15,6 +15,7 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
+  toast,
 } from "@/components/ui";
 import {
   useCountries,
@@ -97,16 +98,23 @@ export function DestinationForm({ initialData, isEdit = false }: DestinationForm
       isFeatured,
     };
 
-    try {
-      if (isEdit && initialData?.id) {
-        await updateDestMutation.mutateAsync({ id: initialData.id, data: payload });
-      } else {
-        await createDestMutation.mutateAsync(payload);
-      }
-      router.push("/dashboard/destinations");
-    } catch (err: any) {
-      setFormError(err?.message || "Failed to save destination.");
-    }
+    const promise =
+      isEdit && initialData?.id
+        ? updateDestMutation.mutateAsync({ id: initialData.id, data: payload })
+        : createDestMutation.mutateAsync(payload);
+
+    toast.promise(promise, {
+      loading: isEdit ? "Updating destination..." : "Saving destination...",
+      success: () => {
+        router.push("/dashboard/destinations");
+        return `Destination "${name}" has been successfully saved!`;
+      },
+      error: (err: any) => {
+        const msg = err?.message || "Failed to save destination.";
+        setFormError(msg);
+        return msg;
+      },
+    });
   };
 
   const isPending = createDestMutation.isPending || updateDestMutation.isPending;

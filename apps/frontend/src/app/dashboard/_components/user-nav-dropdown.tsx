@@ -90,7 +90,7 @@ export function UserNavDropdown({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label="User account menu"
-        className="flex items-center gap-2 p-1 rounded-full sm:rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        className="flex items-center gap-2 p-1 rounded-full sm:rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
       >
         <div className="relative h-8 w-8 rounded-full overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700/80 flex items-center justify-center shrink-0">
           {resolvedAvatarUrl ? (

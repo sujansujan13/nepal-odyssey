@@ -2,24 +2,210 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* 
+ * Design Tokens & Theme Palettes
+ * Primary: Himalayan Golden Amber (Flagship Expedition Brand Color)
+ * Secondary: Alpine Emerald (Nature, Conservation, Success)
+ * Tertiary: Glacier Sky / Azure (High Altitude, Terrain, Logistics)
+ */
 :root {
+  /* Surfaces & Canvas */
   --background: #ffffff;
   --foreground: #09090b;
+
+  /* Primary: Himalayan Amber / Gold */
+  --primary: #f59e0b;
+  --primary-hover: #d97706;
+  --primary-foreground: #09090b;
+  --primary-muted: rgba(245, 158, 11, 0.12);
+
+  /* Secondary: Alpine Emerald */
+  --secondary: #10b981;
+  --secondary-hover: #059669;
+  --secondary-foreground: #ffffff;
+  --secondary-muted: rgba(16, 185, 129, 0.12);
+
+  /* Tertiary: Glacier Sky */
+  --tertiary: #0284c7;
+  --tertiary-hover: #0369a1;
+  --tertiary-foreground: #ffffff;
+  --tertiary-muted: rgba(2, 132, 199, 0.12);
+
+  /* Destructive & Error */
+  --destructive: #f43f5e;
+  --destructive-foreground: #ffffff;
+  --destructive-muted: rgba(244, 63, 94, 0.12);
+
+  /* UI Neutral Structure */
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+
+  --card: #ffffff;
+  --card-foreground: #09090b;
+
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #f59e0b;
 }
 
 .dark {
+  /* Surfaces & Canvas */
   --background: #09090b;
   --foreground: #fafafa;
+
+  /* Primary: Glowing Mountain Amber */
+  --primary: #fbbf24;
+  --primary-hover: #f59e0b;
+  --primary-foreground: #09090b;
+  --primary-muted: rgba(251, 191, 36, 0.15);
+
+  /* Secondary: Vivid Alpine Emerald */
+  --secondary: #34d399;
+  --secondary-hover: #10b981;
+  --secondary-foreground: #09090b;
+  --secondary-muted: rgba(52, 211, 153, 0.15);
+
+  /* Tertiary: Luminous Glacier Sky */
+  --tertiary: #38bdf8;
+  --tertiary-hover: #0284c7;
+  --tertiary-foreground: #09090b;
+  --tertiary-muted: rgba(56, 189, 248, 0.15);
+
+  /* Destructive & Error */
+  --destructive: #fb7185;
+  --destructive-foreground: #09090b;
+  --destructive-muted: rgba(251, 113, 133, 0.15);
+
+  /* UI Neutral Structure */
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+
+  --card: #141416;
+  --card-foreground: #fafafa;
+
+  --popover: #141416;
+  --popover-foreground: #fafafa;
+
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #fbbf24;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-muted: var(--primary-muted);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-muted: var(--secondary-muted);
+
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-hover: var(--tertiary-hover);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+  --color-tertiary-muted: var(--tertiary-muted);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-muted: var(--destructive-muted);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-serif: var(--font-serif), "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+}
+
+/* Base Resets & Global Behavior */
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* Custom Text Selection Highlight */
+::selection {
+  background-color: rgba(245, 158, 11, 0.25);
+  color: inherit;
+}
+
+.dark ::selection {
+  background-color: rgba(251, 191, 36, 0.35);
+  color: inherit;
+}
+
+/* Sleek Minimal Desktop Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 161, 170, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(161, 161, 170, 0.6);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(82, 82, 91, 0.45);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(82, 82, 91, 0.75);
+}
+
+/* Custom Tailored Utilities */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility glass-card {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+
+  &:where(.dark, .dark *) {
+    background-color: rgba(20, 20, 22, 0.75);
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+  }
 }

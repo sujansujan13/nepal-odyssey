@@ -16,6 +16,7 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
+  toast,
 } from "@/components/ui";
 import { useCreateBlog, useUpdateBlog } from "@/hooks/queries/use-travel";
 import { ArrowLeft, Save, BookOpenText, User, Image, AlertCircle } from "lucide-react";
@@ -94,16 +95,23 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
       },
     };
 
-    try {
-      if (isEdit && initialData?.id) {
-        await updateBlogMutation.mutateAsync({ id: initialData.id, data: payload });
-      } else {
-        await createBlogMutation.mutateAsync(payload);
-      }
-      router.push("/dashboard/blogs");
-    } catch (err: any) {
-      setFormError(err?.message || "Failed to save blog article.");
-    }
+    const promise =
+      isEdit && initialData?.id
+        ? updateBlogMutation.mutateAsync({ id: initialData.id, data: payload })
+        : createBlogMutation.mutateAsync(payload);
+
+    toast.promise(promise, {
+      loading: isEdit ? "Updating article..." : "Publishing new article...",
+      success: () => {
+        router.push("/dashboard/blogs");
+        return `Article "${title}" has been successfully ${isEdit ? "updated" : "published"}!`;
+      },
+      error: (err: any) => {
+        const msg = err?.message || "Failed to save blog article.";
+        setFormError(msg);
+        return msg;
+      },
+    });
   };
 
   const isPending = createBlogMutation.isPending || updateBlogMutation.isPending;

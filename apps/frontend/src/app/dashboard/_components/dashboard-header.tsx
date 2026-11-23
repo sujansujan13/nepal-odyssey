@@ -77,7 +77,7 @@ export function DashboardHeader({
               type="button"
               onClick={toggleMobile}
               aria-label="Open mobile navigation"
-              className="md:hidden p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="md:hidden p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -87,11 +87,11 @@ export function DashboardHeader({
               href="/dashboard"
               className="flex md:hidden items-center gap-2 min-w-0"
             >
-              <div className="h-7 w-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 dark:text-emerald-400 font-mono font-bold text-xs shrink-0">
-                EX
+              <div className="h-7 w-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 font-serif font-bold text-xs shrink-0">
+                NO
               </div>
-              <span className="font-semibold text-zinc-900 dark:text-white text-sm truncate">
-                starter
+              <span className="font-serif font-bold text-zinc-900 dark:text-white text-sm truncate">
+                Nepal Odyssey
               </span>
             </Link>
 

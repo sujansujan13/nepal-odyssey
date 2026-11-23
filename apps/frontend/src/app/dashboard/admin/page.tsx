@@ -172,7 +172,7 @@ export default function AdminDashboardPage() {
       {/* 1. Header with Refresh */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-2xl bg-white/80 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 shadow-sm backdrop-blur-xs">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2.5">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2.5 font-serif">
             <ShieldCheck className="h-6 w-6 text-purple-600 dark:text-purple-400" />
             Administrative Operations
           </h1>

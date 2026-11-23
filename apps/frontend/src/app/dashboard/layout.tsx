@@ -32,7 +32,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-emerald-500 selection:text-black transition-colors">
+      <div className="flex h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 selection:bg-amber-500 selection:text-zinc-950 transition-colors">
         {/* Left Pane: Collapsible Desktop Sidebar (hidden on mobile) */}
         <DashboardSidebar />
 
@@ -67,7 +67,7 @@ export default function DashboardLayout({
     <Suspense
       fallback={
         <div className="h-screen bg-zinc-50 dark:bg-zinc-950 animate-pulse flex items-center justify-center">
-          <div className="h-8 w-8 rounded-lg bg-emerald-500/20 animate-spin" />
+          <div className="h-8 w-8 rounded-lg bg-amber-500/20 animate-spin border-2 border-amber-500 border-t-transparent" />
         </div>
       }
     >

@@ -78,11 +78,11 @@ export function DashboardMobileDrawer() {
             onClick={closeMobile}
             className="flex items-center gap-2.5 min-w-0"
           >
-            <div className="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 dark:text-emerald-400 font-mono font-bold text-sm shrink-0">
-              EX
+            <div className="h-8 w-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 font-serif font-bold text-sm shrink-0">
+              NO
             </div>
-            <span className="font-semibold tracking-tight text-zinc-900 dark:text-white text-sm truncate">
-              express-mongo
+            <span className="font-serif font-bold tracking-tight text-zinc-900 dark:text-white text-sm truncate">
+              Nepal Odyssey
             </span>
           </Link>
 
@@ -90,7 +90,7 @@ export function DashboardMobileDrawer() {
             type="button"
             onClick={closeMobile}
             aria-label="Close navigation"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
           >
             <X className="h-5 w-5" />
           </button>
@@ -117,7 +117,7 @@ export function DashboardMobileDrawer() {
                         className={cn(
                           "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors",
                           active
-                            ? "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold"
+                            ? "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold"
                             : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/60",
                         )}
                       >
@@ -125,7 +125,7 @@ export function DashboardMobileDrawer() {
                           className={cn(
                             "h-4 w-4 shrink-0",
                             active
-                              ? "text-emerald-600 dark:text-emerald-400"
+                              ? "text-amber-600 dark:text-amber-400"
                               : "text-zinc-400",
                           )}
                         />

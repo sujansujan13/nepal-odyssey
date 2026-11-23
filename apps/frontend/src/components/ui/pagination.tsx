@@ -235,7 +235,7 @@ export function Pagination({
                   className={cn(
                     "h-8 w-8 rounded-lg font-mono text-xs font-medium flex items-center justify-center transition-all",
                     isCurrent
-                      ? "bg-emerald-500 text-black font-semibold shadow-sm"
+                      ? "bg-amber-500 text-zinc-950 font-bold shadow-xs"
                       : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700/80",
                   )}
                 >

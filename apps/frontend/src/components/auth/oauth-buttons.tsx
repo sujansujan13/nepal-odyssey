@@ -31,7 +31,7 @@ export function OAuthButtons() {
           type="button"
           disabled={loadingProvider !== null}
           onClick={() => handleOAuthClick("google")}
-          className="h-11 px-4 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed shadow-sm dark:shadow-none"
+          className="h-11 px-4 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/30 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed shadow-sm dark:shadow-none"
         >
           {loadingProvider === "google" ? (
             <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
@@ -62,7 +62,7 @@ export function OAuthButtons() {
           type="button"
           disabled={loadingProvider !== null}
           onClick={() => handleOAuthClick("github")}
-          className="h-11 px-4 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed shadow-sm dark:shadow-none"
+          className="h-11 px-4 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 border border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/30 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed shadow-sm dark:shadow-none"
         >
           {loadingProvider === "github" ? (
             <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />

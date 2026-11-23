@@ -39,7 +39,7 @@ export function ProfileBanner({
           <button
             type="button"
             onClick={() => setIsAvatarModalOpen(true)}
-            className="group relative h-16 w-16 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all hover:border-emerald-500/60"
+            className="group relative h-16 w-16 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 overflow-hidden flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-500/50 transition-all hover:border-amber-500/60"
             title="Click to update avatar"
             aria-label="Update avatar"
           >
@@ -58,7 +58,7 @@ export function ProfileBanner({
 
             {/* Hover Camera Overlay */}
             <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white backdrop-blur-[2px]">
-              <Camera className="h-4 w-4 text-emerald-400 mb-0.5" />
+              <Camera className="h-4 w-4 text-amber-400 mb-0.5" />
               <span className="text-[9px] font-medium tracking-wide">Edit</span>
             </div>
           </button>

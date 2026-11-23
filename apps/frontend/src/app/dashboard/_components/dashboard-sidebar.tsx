@@ -53,24 +53,24 @@ export function DashboardSidebar() {
         <Link
           href="/dashboard"
           className={cn(
-            "flex items-center gap-2.5 min-w-0 overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg",
+            "flex items-center gap-2.5 min-w-0 overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-xl",
             isCollapsed ? "justify-center p-1" : "px-2 py-1.5 w-full",
           )}
           title="Dashboard Home"
         >
           {/* Brand Icon Mark */}
-          <div className="h-8 w-8 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-mono font-bold text-xs shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-            EX
+          <div className="h-8 w-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 font-serif font-bold text-xs shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            NO
           </div>
 
           {/* Brand Titles (Expanded only) */}
           {!isCollapsed && (
             <div className="flex flex-col min-w-0 animate-in fade-in duration-200">
-              <span className="font-semibold tracking-tight text-zinc-900 dark:text-white text-sm truncate leading-tight">
-                express-mongo
+              <span className="font-serif font-bold tracking-tight text-zinc-900 dark:text-white text-sm truncate leading-tight">
+                Nepal Odyssey
               </span>
-              <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
-                Dashboard Shell
+              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">
+                Expedition Studio
               </span>
             </div>
           )}
@@ -83,7 +83,7 @@ export function DashboardSidebar() {
         onClick={toggleCollapse}
         aria-label={isCollapsed ? "Expand sidebar (Cmd+B)" : "Collapse sidebar (Cmd+B)"}
         title={isCollapsed ? "Expand sidebar (Cmd+B)" : "Collapse sidebar (Cmd+B)"}
-        className="absolute -right-3.5 top-5 h-7 w-7 min-w-7 min-h-7 aspect-square rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700/80 shadow-md shadow-zinc-900/10 dark:shadow-black/40 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all z-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        className="absolute -right-3.5 top-5 h-7 w-7 min-w-7 min-h-7 aspect-square rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700/80 shadow-md shadow-zinc-900/10 dark:shadow-black/40 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all z-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
       >
         {isCollapsed ? (
           <ChevronRight className="h-3.5 w-3.5 shrink-0" />
@@ -158,12 +158,12 @@ function SidebarItem({ item, isActive, isCollapsed }: SidebarItemProps) {
         target={item.external ? "_blank" : undefined}
         rel={item.external ? "noreferrer" : undefined}
         className={cn(
-          "flex items-center gap-2.5 rounded-lg transition-all duration-150 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500",
+          "flex items-center gap-2.5 rounded-lg transition-all duration-150 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
           isCollapsed
             ? "justify-center h-9 w-9 mx-auto p-0"
             : "px-2.5 py-2 w-full",
           isActive
-            ? "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold shadow-xs"
+            ? "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 font-semibold shadow-xs"
             : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900/60",
         )}
       >
@@ -172,7 +172,7 @@ function SidebarItem({ item, isActive, isCollapsed }: SidebarItemProps) {
           className={cn(
             "h-4 w-4 shrink-0 transition-colors",
             isActive
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-amber-600 dark:text-amber-400"
               : "text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-200",
           )}
         />
