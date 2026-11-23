@@ -3,7 +3,7 @@
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useDestinations, useDeleteDestination } from "@/hooks/queries/use-travel";
-import { TextField } from "@/components/ui";
+import { TextField, ConfirmDialog, toast } from "@/components/ui";
 import { MapPin, Shield, Calendar, ExternalLink, Search, Plus, Edit3, Trash2 } from "lucide-react";
 
 function DestinationsDashboardContent() {
@@ -17,9 +17,24 @@ function DestinationsDashboardContent() {
       d.description.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  const handleDelete = async (id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete destination "${name}"?`)) {
-      await deleteDestinationMutation.mutateAsync(id);
+  const [destinationToDelete, setDestinationToDelete] = useState<{ id: string; name: string } | null>(null);
+
+  const handleDelete = (id: string, name: string) => {
+    setDestinationToDelete({ id, name });
+  };
+
+  const confirmDelete = async () => {
+    if (!destinationToDelete) return;
+    const { id, name } = destinationToDelete;
+    try {
+      await toast.promise(deleteDestinationMutation.mutateAsync(id), {
+        loading: `Deleting "${name}"...`,
+        success: `Destination "${name}" deleted.`,
+        error: "Failed to delete destination.",
+      });
+      setDestinationToDelete(null);
+    } catch {
+      // toast handles notification
     }
   };
 
@@ -137,6 +152,26 @@ function DestinationsDashboardContent() {
           ))}
         </div>
       )}
+
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(destinationToDelete)}
+        onClose={() => setDestinationToDelete(null)}
+        onConfirm={confirmDelete}
+        title="Delete Destination?"
+        description={
+          <span>
+            Are you sure you want to delete{" "}
+            <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+              &quot;{destinationToDelete?.name}&quot;
+            </strong>
+            ? This will remove the destination and may affect associated tours.
+          </span>
+        }
+        confirmText="Delete Destination"
+        variant="destructive"
+        isLoading={deleteDestinationMutation.isPending}
+      />
     </div>
   );
 }

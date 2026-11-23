@@ -110,9 +110,9 @@ export const ToggleSwitch = forwardRef<HTMLInputElement, ToggleSwitchProps>(
           {/* Thumb Circle */}
           <div
             className={cn(
-              "rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out pointer-events-none",
+              "rounded-full bg-white shadow-sm transition-transform duration-200 ease-in-out pointer-events-none transform",
               SWITCH_THUMB_SIZES[size],
-              "peer-checked:" + SWITCH_THUMB_TRANSLATE[size],
+              (checked ?? defaultChecked) ? SWITCH_THUMB_TRANSLATE[size] : "translate-x-0",
             )}
           />
         </div>

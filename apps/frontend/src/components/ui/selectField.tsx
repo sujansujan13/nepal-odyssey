@@ -32,10 +32,10 @@ export interface SelectFieldProps
 }
 
 const ACCENT_STYLES: Record<AccentColor, string> = {
-  amber: "focus:border-amber-500 focus:ring-amber-500/25",
-  emerald: "focus:border-emerald-500 focus:ring-emerald-500/25",
-  purple: "focus:border-purple-500 focus:ring-purple-500/25",
-  zinc: "focus:border-zinc-500 focus:ring-zinc-500/25",
+  amber: "focus:border-amber-500 focus:ring-amber-500/25 dark:focus:border-amber-400 dark:focus:ring-amber-400/20",
+  emerald: "focus:border-emerald-500 focus:ring-emerald-500/25 dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20",
+  purple: "focus:border-purple-500 focus:ring-purple-500/25 dark:focus:border-purple-400 dark:focus:ring-purple-400/20",
+  zinc: "focus:border-zinc-500 focus:ring-zinc-500/25 dark:focus:border-zinc-400 dark:focus:ring-zinc-400/20",
 };
 
 /**
@@ -103,14 +103,14 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
             }
             className={cn(
               "w-full h-9.5 sm:h-10 rounded-xl bg-white dark:bg-zinc-900 border text-xs sm:text-sm text-zinc-900 dark:text-zinc-100",
-              "transition-all duration-200 outline-none appearance-none cursor-pointer pr-10",
+              "transition-all duration-200 outline-none appearance-none cursor-pointer pr-10 shadow-2xs",
               "focus:ring-2 focus:ring-offset-1 focus:ring-offset-white dark:focus:ring-offset-zinc-950",
               "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-zinc-100 dark:disabled:bg-zinc-800/40",
               leftIcon ? "pl-10" : "px-3.5",
               error
                 ? "border-rose-500/80 focus:border-rose-500 focus:ring-rose-500/25 text-rose-700 dark:text-rose-300"
                 : cn(
-                    "border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700",
+                    "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50/50 dark:hover:bg-zinc-900/80",
                     ACCENT_STYLES[accentColor],
                   ),
               className,

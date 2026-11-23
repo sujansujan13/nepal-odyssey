@@ -1,7 +1,7 @@
 "use client";
 
 import React, { forwardRef, useState } from "react";
-import { Eye, EyeOff, AlertCircle, XCircle } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, XCircle, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type AccentColor = "amber" | "emerald" | "purple" | "zinc";
@@ -10,6 +10,8 @@ export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
   /** Dynamic label text */
   label?: string;
+
+  noticeText?: string;
   /** Whether to show a red asterisk indicating a required field */
   required?: boolean;
   /** Error message to display with error styling */
@@ -62,6 +64,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       required,
       error,
       helperText,
+      noticeText,
       leftIcon,
       rightIcon,
       prefix,
@@ -77,6 +80,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     ref,
   ) => {
     const [showPassword, setShowPassword] = useState(false);
+    const [isNoticeOpen, setIsNoticeOpen] = useState(false);
     const isPassword = type === "password";
     const inputType = isPassword ? (showPassword ? "text" : "password") : type;
     const inputId = id || props.name || undefined;
@@ -86,16 +90,60 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
 
     return (
       <div className={cn("w-full space-y-1.5 text-left", containerClassName)}>
-        {/* Dynamic Label */}
-        {label && (
+        {/* Dynamic Label & Notice Popover */}
+        {(label || noticeText) && (
           <div className="flex items-center justify-between">
-            <label
-              htmlFor={inputId}
-              className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 select-none"
-            >
-              {label}
-              {required && <span className="text-rose-500 ml-1 font-sans">*</span>}
-            </label>
+            <div className="flex items-center gap-1.5">
+              {label && (
+                <label
+                  htmlFor={inputId}
+                  className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 select-none"
+                >
+                  {label}
+                  {required && <span className="text-rose-500 ml-1 font-sans">*</span>}
+                </label>
+              )}
+
+              {noticeText && (
+                <div
+                  className="relative inline-flex items-center"
+                  onMouseEnter={() => setIsNoticeOpen(true)}
+                  onMouseLeave={() => setIsNoticeOpen(false)}
+                >
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setIsNoticeOpen((prev) => !prev)}
+                    className="p-0.5 rounded-full text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400 transition-colors focus:outline-none"
+                    aria-label="Notice information"
+                  >
+                    <Info className="h-3.5 w-3.5" />
+                  </button>
+
+                  {/* Interactive Notice Tooltip / Popover */}
+                  {isNoticeOpen && (
+                    <div
+                      role="tooltip"
+                      className={cn(
+                        "absolute left-0 bottom-full mb-1.5 z-50 w-64 p-2.5 rounded-xl text-xs leading-relaxed",
+                        "bg-zinc-900/95 dark:bg-zinc-800/95 text-zinc-100 shadow-xl backdrop-blur-xs",
+                        "border border-zinc-700/60 dark:border-zinc-700 pointer-events-auto select-text",
+                        "animate-in fade-in zoom-in-95 duration-150",
+                      )}
+                    >
+                      <div className="flex items-start gap-1.5">
+                        <Info className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
+                        <div className="flex-1 text-[11px] font-normal text-zinc-200">
+                          {noticeText}
+                        </div>
+                      </div>
+                      {/* Arrow */}
+                      <div className="absolute left-2.5 top-full -mt-px w-2 h-2 bg-zinc-900/95 dark:bg-zinc-800/95 rotate-45 border-r border-b border-zinc-700/60 dark:border-zinc-700" />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -145,9 +193,9 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
               error
                 ? "border-rose-500/80 focus:border-rose-500 focus:ring-rose-500/25 text-rose-700 dark:text-rose-300"
                 : cn(
-                    "border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700",
-                    ACCENT_STYLES[accentColor],
-                  ),
+                  "border-zinc-300 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700",
+                  ACCENT_STYLES[accentColor],
+                ),
               className,
             )}
             {...props}

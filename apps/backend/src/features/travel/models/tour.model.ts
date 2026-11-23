@@ -5,6 +5,7 @@ import {
   ACTIVITY_TYPE,
   ACCOMMODATION_TYPE,
 } from "@starter/types";
+import { slugify, extractSlugFromUrl, buildCanonicalUrl } from "../utils/url.util.js";
 
 export interface TourDocument extends Omit<ITour, "id" | "countryId" | "destinationId">, Document {
   countryId: Types.ObjectId;
@@ -56,6 +57,13 @@ const tourFaqSchema = new Schema(
 const tourSchema = new Schema<TourDocument>(
   {
     title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 150,
+      index: true,
+    },
+    url: {
       type: String,
       required: true,
       trim: true,
@@ -140,6 +148,10 @@ const tourSchema = new Schema<TourDocument>(
       required: true,
       trim: true,
     },
+    thumbnailImage: {
+      type: String,
+      trim: true,
+    },
     galleryImages: {
       type: [String],
       default: [],
@@ -216,5 +228,30 @@ tourSchema.index({ title: "text", overview: "text", highlights: "text" });
 tourSchema.index({ destinationId: 1, isPublished: 1, basePriceUsd: 1 });
 tourSchema.index({ countryId: 1, isPublished: 1 });
 tourSchema.index({ activityType: 1, difficulty: 1, isPublished: 1 });
+
+/**
+ * Pre-validation hook to ensure url and slug are consistently generated and sanitized.
+ * If url is provided (e.g. "/tours/annapurna-circuit"), slug is auto-extracted.
+ * If url is not provided, slug is derived from title, and canonical url is constructed.
+ */
+tourSchema.pre("validate", function () {
+  if (this.url && !this.slug) {
+    this.slug = extractSlugFromUrl(this.url);
+  } else if (!this.slug && this.title) {
+    this.slug = slugify(this.title);
+  } else if (this.slug) {
+    this.slug = slugify(this.slug);
+  }
+
+  // Canonicalize URL to ensure consistent /tours/{slug} path
+  if (this.slug) {
+    this.url = buildCanonicalUrl("tours", this.slug);
+  }
+
+  // Fallback thumbnailImage to coverImage if not explicitly specified
+  if (!this.thumbnailImage && this.coverImage) {
+    this.thumbnailImage = this.coverImage;
+  }
+});
 
 export const Tour = mongoose.models.Tour || model<TourDocument>("Tour", tourSchema);

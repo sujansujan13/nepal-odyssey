@@ -6,6 +6,7 @@ export interface IDestination {
   id: string;
   countryId: string;
   name: string;
+  url: string;
   slug: string;
   heroImage: string;
   description: string;

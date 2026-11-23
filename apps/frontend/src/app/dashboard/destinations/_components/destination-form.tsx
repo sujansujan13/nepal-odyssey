@@ -15,6 +15,7 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
+  SlugField,
   toast,
 } from "@/components/ui";
 import {
@@ -37,6 +38,7 @@ export function DestinationForm({ initialData, isEdit = false }: DestinationForm
   const updateDestMutation = useUpdateDestination();
 
   const [name, setName] = useState(initialData?.name || "");
+  const [url, setUrl] = useState(initialData?.url || (initialData?.slug ? `/destinations/${initialData.slug}` : ""));
   const [slug, setSlug] = useState(initialData?.slug || "");
   const [countryId, setCountryId] = useState(
     (typeof initialData?.countryId === "object"
@@ -68,6 +70,22 @@ export function DestinationForm({ initialData, isEdit = false }: DestinationForm
 
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Auto-sync slug when url or name updates
+  const handleUrlChange = (value: string) => {
+    setUrl(value);
+    const cleanPath = value.trim().split("?")[0].split("#")[0].replace(/\/+$/, "");
+    const segments = cleanPath.split("/").filter(Boolean);
+    const last = segments[segments.length - 1] || cleanPath;
+    setSlug(last.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+  };
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    if (!url.trim()) {
+      setSlug(value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -86,6 +104,7 @@ export function DestinationForm({ initialData, isEdit = false }: DestinationForm
 
     const payload = {
       name: name.trim(),
+      url: url.trim() || undefined,
       slug: slug.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       countryId: targetCountryId,
       heroImage,
@@ -176,22 +195,24 @@ export function DestinationForm({ initialData, isEdit = false }: DestinationForm
           <CardDescription>Name, country association, URL slug, and catalog ordering.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <TextField
               label="Destination Name"
               required
               placeholder="e.g. Everest & Khumbu Valley"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => handleNameChange(e.target.value)}
             />
 
             <TextField
-              label="URL Slug"
-              prefix="/"
-              placeholder="auto-generated-from-name"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              label="Public URL Path"
+              placeholder="everest-khumbu-valley"
+              helperText="Enter path or leave blank to auto-generate from name"
+              value={url}
+              onChange={(e) => handleUrlChange(e.target.value)}
             />
+
+            <SlugField value={slug} />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

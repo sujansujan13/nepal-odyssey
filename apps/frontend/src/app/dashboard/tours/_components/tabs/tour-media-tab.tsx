@@ -37,32 +37,57 @@ export function TourMediaTab() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          {/* Hero Banner Cover */}
           <Controller
             name="coverImage"
             control={control}
             rules={{ required: "Cover image is required" }}
             render={({ field }) => (
               <MediaUpload
-                label="Hero Cover Photograph"
+                label="Hero Cover Photograph (16:9 Banner)"
                 required
                 configuration="hero"
+                allowConfigurationSelect={false}
                 value={field.value}
                 onChange={(val) => field.onChange(typeof val === "string" ? val : val[0] || "")}
                 error={errors.coverImage?.message}
+                helperText="Used as the panoramic header at the top of the expedition detail page."
               />
             )}
           />
 
+          {/* Compact Card Thumbnail */}
+          <Controller
+            name="thumbnailImage"
+            control={control}
+            rules={{ required: "Thumbnail image is required" }}
+            render={({ field }) => (
+              <MediaUpload
+                label="Listing Thumbnail Photograph (1:1 / 4:3 Crop)"
+                required
+                configuration="thumbnail"
+                allowConfigurationSelect={false}
+                value={field.value}
+                onChange={(val) => field.onChange(typeof val === "string" ? val : val[0] || "")}
+                error={errors.thumbnailImage?.message}
+                helperText="Used on catalog cards, itinerary previews, and search results."
+              />
+            )}
+          />
+
+          {/* Multi-Image Gallery with Concurrent Fan-out Upload */}
           <Controller
             name="galleryImages"
             control={control}
             render={({ field }) => (
-              <ListInput
-                label="Gallery Image URLs"
-                description="Add photography URLs for the public interactive mosaic and carousel"
-                placeholder="https://images.unsplash.com/photo-..."
+              <MediaUpload
+                label="Expedition Photo Gallery"
+                configuration="gallery"
+                allowConfigurationSelect={false}
                 value={field.value}
-                onChange={field.onChange}
+                onChange={(val) => field.onChange(Array.isArray(val) ? val : [val].filter(Boolean))}
+                maxGalleryFiles={12}
+                helperText="Select or drop multiple photos at once. They will upload concurrently with multiplexed streams."
               />
             )}
           />

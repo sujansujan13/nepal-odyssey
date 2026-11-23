@@ -61,6 +61,7 @@ export interface ITourFAQ {
 export interface ITour {
   id: string;
   title: string;
+  url: string;
   slug: string;
   countryId: string;
   destinationId: string;
@@ -75,6 +76,7 @@ export interface ITour {
   endingPoint: string;
   bestSeasons: string[];
   coverImage: string;
+  thumbnailImage?: string;
   galleryImages: string[];
   overview: string;
   highlights: string[];

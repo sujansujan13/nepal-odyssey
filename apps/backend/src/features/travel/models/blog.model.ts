@@ -1,5 +1,6 @@
 import mongoose, { Schema, model, type Document, Types } from "mongoose";
 import { type IBlog, BLOG_CATEGORY } from "@starter/types";
+import { slugify, extractSlugFromUrl, buildCanonicalUrl } from "../utils/url.util.js";
 
 export interface BlogDocument
   extends Omit<IBlog, "id" | "relatedCountryId" | "relatedDestinationId" | "relatedTourIds">,
@@ -16,6 +17,13 @@ const blogSchema = new Schema<BlogDocument>(
       required: true,
       trim: true,
       maxlength: 180,
+      index: true,
+    },
+    url: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 200,
       index: true,
     },
     slug: {
@@ -121,5 +129,23 @@ const blogSchema = new Schema<BlogDocument>(
 
 blogSchema.index({ title: "text", excerpt: "text", tags: "text" });
 blogSchema.index({ isPublished: 1, publishedAt: -1 });
+
+/**
+ * Pre-validation hook to ensure blog url and slug are consistently generated and sanitized.
+ */
+blogSchema.pre("validate", function () {
+  if (this.url && !this.slug) {
+    this.slug = extractSlugFromUrl(this.url);
+  } else if (!this.slug && this.title) {
+    this.slug = slugify(this.title);
+  } else if (this.slug) {
+    this.slug = slugify(this.slug);
+  }
+
+  // Canonicalize URL to ensure consistent /blog/{slug} path
+  if (this.slug) {
+    this.url = buildCanonicalUrl("blog", this.slug);
+  }
+});
 
 export const Blog = mongoose.models.Blog || model<BlogDocument>("Blog", blogSchema);

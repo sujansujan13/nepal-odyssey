@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useBlogs, useDeleteBlog, useDeleteBlogsBatch } from "@/hooks/queries/use-travel";
-import { TextField, Checkbox, BatchActionBar, toast } from "@/components/ui";
+import { TextField, Checkbox, BatchActionBar, ConfirmDialog, toast } from "@/components/ui";
 import {
   TableContainer,
   Table,
@@ -32,21 +32,14 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { IBlog } from "@starter/types";
+import { useDebounce } from "@/hooks/use-debounce";
 
 function BlogsDashboardContent() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 12;
 
-  // Debounce search term to drive server-based queries
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
+  const debouncedSearch = useDebounce(searchTerm, 300)
 
   const { data, isLoading, isFetching } = useBlogs({
     search: debouncedSearch.trim() || undefined,
@@ -74,28 +67,44 @@ function BlogsDashboardContent() {
     clearSelection,
   } = useRowSelection<IBlog>();
 
-  const handleDeleteSingle = async (id: string, blogTitle: string) => {
-    if (confirm(`Are you sure you want to delete "${blogTitle}"?`)) {
+  // Confirmation dialog states
+  const [singleDeleteBlog, setSingleDeleteBlog] = useState<{ id: string; title: string } | null>(null);
+  const [isBatchDeleteOpen, setIsBatchDeleteOpen] = useState(false);
+
+  const handleDeleteSingle = (id: string, blogTitle: string) => {
+    setSingleDeleteBlog({ id, title: blogTitle });
+  };
+
+  const confirmSingleDelete = async () => {
+    if (!singleDeleteBlog) return;
+    const { id, title } = singleDeleteBlog;
+    try {
       toast.promise(deleteBlogMutation.mutateAsync(id), {
-        loading: `Deleting "${blogTitle}"...`,
-        success: `Article "${blogTitle}" deleted.`,
+        loading: `Deleting "${title}"...`,
+        success: `Article "${title}" deleted.`,
         error: "Failed to delete article.",
       });
+      setSingleDeleteBlog(null);
+    } catch {
+      // toast handles notification
     }
   };
 
-  const handleDeleteBatch = async () => {
-    if (
-      confirm(
-        `Are you sure you want to delete ${selectedCount} selected article(s)? This action cannot be undone.`,
-      )
-    ) {
-      toast.promise(deleteBatchMutation.mutateAsync(selectedIds), {
+  const handleDeleteBatch = () => {
+    setIsBatchDeleteOpen(true);
+  };
+
+  const confirmBatchDelete = async () => {
+    try {
+      await toast.promise(deleteBatchMutation.mutateAsync(selectedIds), {
         loading: `Deleting ${selectedCount} selected articles...`,
         success: `${selectedCount} articles deleted successfully.`,
         error: "Failed to delete selected articles.",
       });
       clearSelection();
+      setIsBatchDeleteOpen(false);
+    } catch {
+      // toast handles notification
     }
   };
 
@@ -340,6 +349,45 @@ function BlogsDashboardContent() {
           </div>
         )}
       </TableContainer>
+
+      {/* Confirmation Dialogs */}
+      <ConfirmDialog
+        isOpen={Boolean(singleDeleteBlog)}
+        onClose={() => setSingleDeleteBlog(null)}
+        onConfirm={confirmSingleDelete}
+        title="Delete Article?"
+        description={
+          <span>
+            Are you sure you want to delete{" "}
+            <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+              &quot;{singleDeleteBlog?.title}&quot;
+            </strong>
+            ? This action cannot be undone.
+          </span>
+        }
+        confirmText="Delete Article"
+        variant="destructive"
+        isLoading={deleteBlogMutation.isPending}
+      />
+
+      <ConfirmDialog
+        isOpen={isBatchDeleteOpen}
+        onClose={() => setIsBatchDeleteOpen(false)}
+        onConfirm={confirmBatchDelete}
+        title={`Delete ${selectedCount} Articles?`}
+        description={
+          <span>
+            Are you sure you want to delete{" "}
+            <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+              {selectedCount} selected article(s)
+            </strong>
+            ? This action is permanent and cannot be undone.
+          </span>
+        }
+        confirmText={`Delete ${selectedCount} Articles`}
+        variant="destructive"
+        isLoading={deleteBatchMutation.isPending}
+      />
     </div>
   );
 }

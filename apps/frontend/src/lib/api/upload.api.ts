@@ -88,6 +88,27 @@ export async function uploadMediaApi(
 }
 
 /**
+ * Upload multiple media assets concurrently using client-side fan-out.
+ * Each file is uploaded via its own multiplexed HTTP stream with individual progress tracking.
+ */
+export async function uploadMultipleMediaApi(
+  files: File[],
+  onFileProgress?: (completedCount: number, totalCount: number) => void,
+): Promise<UploadResult[]> {
+  let completed = 0;
+  const total = files.length;
+
+  const uploadPromises = files.map(async (file) => {
+    const result = await uploadMediaApi(file);
+    completed += 1;
+    onFileProgress?.(completed, total);
+    return result;
+  });
+
+  return Promise.all(uploadPromises);
+}
+
+/**
  * Delete an asset from storage using its storage key
  */
 export async function deleteAssetApi(fileKey: string): Promise<void> {

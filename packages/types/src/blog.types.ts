@@ -21,6 +21,7 @@ export interface IBlogAuthor {
 export interface IBlog {
   id: string;
   title: string;
+  url: string;
   slug: string;
   excerpt: string;
   content: string; // Markdown or rich text

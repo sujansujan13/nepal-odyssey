@@ -50,6 +50,35 @@ export const slugSchema = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must contain only lowercase letters, numbers, and hyphens (no leading or trailing hyphens)");
 
 /**
+ * Canonical URL path schema, e.g. "/tours/everest-base-camp-trek" or full URL
+ */
+export const urlPathSchema = z
+  .string()
+  .trim()
+  .min(2, "URL must be at least 2 characters")
+  .max(200, "URL must not exceed 200 characters");
+
+/**
+ * Image URL Schema:
+ * Validates either absolute URLs (http://, https://) or relative storage paths (/uploads/...).
+ */
+export const imageUrlSchema = z
+  .string()
+  .trim()
+  .min(1, "Image path or URL is required")
+  .refine(
+    (val) =>
+      val.startsWith("/") ||
+      val.startsWith("http://") ||
+      val.startsWith("https://") ||
+      val.startsWith("blob:") ||
+      val.startsWith("data:"),
+    {
+      message: "Image must be a valid URL or uploaded storage path (e.g. /uploads/... or https://...)",
+    },
+  );
+
+/**
  * MongoDB ObjectID Schema:
  * 24 hex character string.
  */

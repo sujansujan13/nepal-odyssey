@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useTours, useDeleteTour, useDeleteToursBatch } from "@/hooks/queries/use-travel";
-import { TextField, Checkbox, BatchActionBar, toast } from "@/components/ui";
+import { TextField, Checkbox, BatchActionBar, ConfirmDialog, toast } from "@/components/ui";
 import {
   TableContainer,
   Table,
@@ -32,38 +32,15 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ITour } from "@starter/types";
+import { useDebounce } from "@/hooks/use-debounce";
 
-function getDifficultyBadge(difficulty: string) {
-  switch (difficulty) {
-    case "easy":
-      return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20";
-    case "moderate":
-      return "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20";
-    case "challenging":
-      return "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20";
-    case "strenuous":
-      return "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/20";
-    case "extreme":
-      return "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20";
-    default:
-      return "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700";
-  }
-}
 
 function ToursDashboardContent() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 12;
 
-  // Debounce search term to drive server-based queries
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
+  const debouncedSearch = useDebounce(searchTerm, 300);
 
   // Server-based search & pagination query
   const { data: toursData, isLoading, isFetching } = useTours({
@@ -92,28 +69,44 @@ function ToursDashboardContent() {
     clearSelection,
   } = useRowSelection<ITour>();
 
-  const handleDeleteSingle = async (id: string, tourTitle: string) => {
-    if (confirm(`Are you sure you want to delete "${tourTitle}"?`)) {
-      toast.promise(deleteTourMutation.mutateAsync(id), {
-        loading: `Deleting "${tourTitle}"...`,
-        success: `Tour "${tourTitle}" deleted.`,
+  // Confirmation dialog states
+  const [singleDeleteTour, setSingleDeleteTour] = useState<{ id: string; title: string } | null>(null);
+  const [isBatchDeleteOpen, setIsBatchDeleteOpen] = useState(false);
+
+  const handleDeleteSingle = (id: string, tourTitle: string) => {
+    setSingleDeleteTour({ id, title: tourTitle });
+  };
+
+  const confirmSingleDelete = async () => {
+    if (!singleDeleteTour) return;
+    const { id, title } = singleDeleteTour;
+    try {
+      await toast.promise(deleteTourMutation.mutateAsync(id), {
+        loading: `Deleting "${title}"...`,
+        success: `Tour "${title}" deleted.`,
         error: "Failed to delete tour.",
       });
+      setSingleDeleteTour(null);
+    } catch {
+      // toast handles notification
     }
   };
 
-  const handleDeleteBatch = async () => {
-    if (
-      confirm(
-        `Are you sure you want to delete ${selectedCount} selected tour(s)? This action cannot be undone.`,
-      )
-    ) {
-      toast.promise(deleteBatchMutation.mutateAsync(selectedIds), {
+  const handleDeleteBatch = () => {
+    setIsBatchDeleteOpen(true);
+  };
+
+  const confirmBatchDelete = async () => {
+    try {
+      await toast.promise(deleteBatchMutation.mutateAsync(selectedIds), {
         loading: `Deleting ${selectedCount} selected tours...`,
         success: `${selectedCount} tours deleted successfully.`,
         error: "Failed to delete selected tours.",
       });
       clearSelection();
+      setIsBatchDeleteOpen(false);
+    } catch {
+      // toast handles notification
     }
   };
 
@@ -271,14 +264,6 @@ function ToursDashboardContent() {
                             >
                               {t.title}
                             </Link>
-                            {t.isFeatured && (
-                              <span
-                                title="Featured Flagship Tour"
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-mono font-bold shrink-0"
-                              >
-                                <Sparkles className="h-2.5 w-2.5" />
-                              </span>
-                            )}
                           </div>
                           <div className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 truncate">
                             /{t.slug}
@@ -287,8 +272,8 @@ function ToursDashboardContent() {
                       </div>
                     </TableCell>
                     {/* Publication Status */}
-                    <TableCell className="w-36 whitespace-nowrap">
-                      {t.isPublished ? (
+                    <TableCell className="flex flex-row gap-3 w-54 whitespace-nowrap">
+                      <div>{t.isPublished ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                           <span>Published</span>
@@ -298,7 +283,13 @@ function ToursDashboardContent() {
                           <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" />
                           <span>Draft</span>
                         </span>
-                      )}
+                      )}</div>
+                      <div>{t.isFeatured ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-primary/10 border border-primary/30 text-primary dark:text-primary/60">
+                          <Sparkles className="h-2.5 w-2.5" />
+                          <span>Featured</span>
+                        </span>
+                      ) : null}</div>
                     </TableCell>
 
                     {/* Actions */}
@@ -350,6 +341,45 @@ function ToursDashboardContent() {
           </div>
         )}
       </TableContainer>
+
+      {/* Confirmation Dialogs */}
+      <ConfirmDialog
+        isOpen={Boolean(singleDeleteTour)}
+        onClose={() => setSingleDeleteTour(null)}
+        onConfirm={confirmSingleDelete}
+        title="Delete Tour?"
+        description={
+          <span>
+            Are you sure you want to delete{" "}
+            <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+              &quot;{singleDeleteTour?.title}&quot;
+            </strong>
+            ? This will permanently remove its itineraries, departures, and pricing.
+          </span>
+        }
+        confirmText="Delete Tour"
+        variant="destructive"
+        isLoading={deleteTourMutation.isPending}
+      />
+
+      <ConfirmDialog
+        isOpen={isBatchDeleteOpen}
+        onClose={() => setIsBatchDeleteOpen(false)}
+        onConfirm={confirmBatchDelete}
+        title={`Delete ${selectedCount} Tours?`}
+        description={
+          <span>
+            Are you sure you want to delete{" "}
+            <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+              {selectedCount} selected tour(s)
+            </strong>
+            ? This action is permanent and cannot be undone.
+          </span>
+        }
+        confirmText={`Delete ${selectedCount} Tours`}
+        variant="destructive"
+        isLoading={deleteBatchMutation.isPending}
+      />
     </div>
   );
 }

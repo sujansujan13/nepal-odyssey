@@ -3,7 +3,11 @@ import { Country } from "../models/country.model.js";
 import { Destination } from "../models/destination.model.js";
 import { Blog } from "../models/blog.model.js";
 import { ApiError } from "../../../errors/api-error.js";
-import type { CreateTourInput, UpdateTourInput, TourFilterQueryInput } from "@starter/validations";
+import type {
+  CreateTourInput,
+  UpdateTourInput,
+  TourFilterQueryInput,
+} from "@starter/validations";
 
 export const tourService = {
   async listTours(query: TourFilterQueryInput, includeUnpublished = false) {
@@ -14,7 +18,9 @@ export const tourService = {
     }
 
     if (query.country) {
-      const country = await Country.findOne({ slug: query.country.toLowerCase() });
+      const country = await Country.findOne({
+        slug: query.country.toLowerCase(),
+      });
       if (country) {
         filter.countryId = country._id;
       } else {
@@ -23,7 +29,9 @@ export const tourService = {
     }
 
     if (query.destination) {
-      const destination = await Destination.findOne({ slug: query.destination.toLowerCase() });
+      const destination = await Destination.findOne({
+        slug: query.destination.toLowerCase(),
+      });
       if (destination) {
         filter.destinationId = destination._id;
       } else {
@@ -45,8 +53,10 @@ export const tourService = {
 
     if (query.minPrice !== undefined || query.maxPrice !== undefined) {
       filter.basePriceUsd = {};
-      if (query.minPrice !== undefined) filter.basePriceUsd.$gte = query.minPrice;
-      if (query.maxPrice !== undefined) filter.basePriceUsd.$lte = query.maxPrice;
+      if (query.minPrice !== undefined)
+        filter.basePriceUsd.$gte = query.minPrice;
+      if (query.maxPrice !== undefined)
+        filter.basePriceUsd.$lte = query.maxPrice;
     }
 
     if (query.minDays !== undefined || query.maxDays !== undefined) {
@@ -128,7 +138,10 @@ export const tourService = {
 
     // Fetch related blog articles that link to this tour
     const relatedBlogs = await Blog.find({
-      $or: [{ relatedTourIds: tour._id }, { relatedDestinationId: tour.destinationId }],
+      $or: [
+        { relatedTourIds: tour._id },
+        { relatedDestinationId: tour.destinationId },
+      ],
       isPublished: true,
     })
       .select("title slug excerpt coverImage readingTimeMinutes publishedAt")
@@ -157,7 +170,8 @@ export const tourService = {
     ]);
 
     if (!country) throw ApiError.notFound("Referenced country does not exist");
-    if (!destination) throw ApiError.notFound("Referenced destination does not exist");
+    if (!destination)
+      throw ApiError.notFound("Referenced destination does not exist");
 
     const slugExists = await Tour.findOne({ slug: input.slug });
     if (slugExists) {
@@ -174,7 +188,10 @@ export const tourService = {
     }
 
     if (input.slug && input.slug !== tour.slug) {
-      const slugExists = await Tour.findOne({ slug: input.slug, _id: { $ne: id } });
+      const slugExists = await Tour.findOne({
+        slug: input.slug,
+        _id: { $ne: id },
+      });
       if (slugExists) {
         throw ApiError.conflict("Slug is already taken by another tour");
       }
@@ -182,12 +199,14 @@ export const tourService = {
 
     if (input.countryId) {
       const country = await Country.findById(input.countryId);
-      if (!country) throw ApiError.notFound("Referenced country does not exist");
+      if (!country)
+        throw ApiError.notFound("Referenced country does not exist");
     }
 
     if (input.destinationId) {
       const destination = await Destination.findById(input.destinationId);
-      if (!destination) throw ApiError.notFound("Referenced destination does not exist");
+      if (!destination)
+        throw ApiError.notFound("Referenced destination does not exist");
     }
 
     Object.assign(tour, input);
@@ -200,7 +219,10 @@ export const tourService = {
     if (!tour) {
       throw ApiError.notFound("Tour not found");
     }
-    return { success: true, message: `Tour '${tour.title}' deleted successfully` };
+    return {
+      success: true,
+      message: `Tour '${tour.title}' deleted successfully`,
+    };
   },
 
   async deleteToursBatch(ids: string[]) {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mongoIdSchema, slugSchema } from "./common.validation.js";
+import { mongoIdSchema, slugSchema, urlPathSchema, imageUrlSchema } from "./common.validation.js";
 
 export const tourDifficultyEnum = z.enum([
   "easy",
@@ -53,7 +53,8 @@ export const tourFaqSchema = z.object({
 
 export const createTourSchema = z.object({
   title: z.string().trim().min(5, "Title must be at least 5 characters").max(150),
-  slug: slugSchema,
+  url: urlPathSchema.optional(),
+  slug: slugSchema.optional(),
   countryId: mongoIdSchema,
   destinationId: mongoIdSchema,
   activityType: activityTypeEnum,
@@ -66,8 +67,9 @@ export const createTourSchema = z.object({
   startingPoint: z.string().trim().min(2).max(100),
   endingPoint: z.string().trim().min(2).max(100),
   bestSeasons: z.array(z.string().trim().min(1)).min(1, "Specify at least one season"),
-  coverImage: z.string().url("Cover image must be a valid URL"),
-  galleryImages: z.array(z.string().url("Gallery image must be a valid URL")).default([]),
+  coverImage: imageUrlSchema,
+  thumbnailImage: imageUrlSchema.optional(),
+  galleryImages: z.array(imageUrlSchema).default([]),
   overview: z.string().trim().min(30, "Overview must be at least 30 characters").max(5000),
   highlights: z.array(z.string().trim().min(1)).min(1, "Include at least one highlight"),
   itinerary: z.array(itineraryDaySchema).min(1, "Tour must include at least one itinerary day"),

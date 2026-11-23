@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import {
   uploadAvatarApi,
   uploadMediaApi,
+  uploadMultipleMediaApi,
   deleteAssetApi,
   type UploadProgressCallback,
   type UploadAvatarResponse,
@@ -23,6 +24,17 @@ export function useUploadAvatarMutation(onProgress?: UploadProgressCallback) {
 export function useUploadMediaMutation(onProgress?: UploadProgressCallback) {
   return useMutation<UploadResult, Error, File>({
     mutationFn: (file: File) => uploadMediaApi(file, onProgress),
+  });
+}
+
+/**
+ * Mutation hook for concurrent fan-out upload of multiple media assets (Option A)
+ */
+export function useUploadMultipleMediaMutation(
+  onProgress?: (completedCount: number, totalCount: number) => void,
+) {
+  return useMutation<UploadResult[], Error, File[]>({
+    mutationFn: (files: File[]) => uploadMultipleMediaApi(files, onProgress),
   });
 }
 

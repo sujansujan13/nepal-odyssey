@@ -13,8 +13,11 @@ import {
   Sparkles,
   Maximize2,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { uploadMediaApi, uploadMultipleMediaApi, getAssetUrl } from "@/lib/api/upload.api";
+import { toast } from "sonner";
 
 export type MediaConfiguration = "thumbnail" | "hero" | "gallery";
 
@@ -95,8 +98,9 @@ export function MediaUpload({
     onConfigurationChange?.(newConfig);
   };
 
-  // Normalize current images based on configuration
-  const singleImage = typeof value === "string" ? value : Array.isArray(value) ? value[0] || "" : "";
+  // Normalize current images based on configuration, and resolve relative paths for display
+  const rawSingle = typeof value === "string" ? value : Array.isArray(value) ? value[0] || "" : "";
+  const singleImage = rawSingle ? getAssetUrl(rawSingle) : "";
   const galleryImages: string[] = Array.isArray(value)
     ? value
     : typeof value === "string" && value.trim()
@@ -125,23 +129,47 @@ export function MediaUpload({
     onChange?.("");
   };
 
-  const handleFiles = (files: FileList | null) => {
-    if (!files || files.length === 0 || disabled) return;
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ completed: number; total: number } | null>(null);
+
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0 || disabled || isUploading) return;
+
+    const validFiles = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (validFiles.length === 0) {
+      toast.error("Please select valid image files.");
+      return;
+    }
+
+    setIsUploading(true);
 
     if (currentConfig === "gallery") {
-      const newUrls: string[] = [];
-      Array.from(files).forEach((file) => {
-        if (file.type.startsWith("image/")) {
-          newUrls.push(URL.createObjectURL(file));
-        }
-      });
-      const combined = [...galleryImages, ...newUrls].slice(0, maxGalleryFiles);
-      onChange?.(combined);
+      try {
+        setUploadProgress({ completed: 0, total: validFiles.length });
+        const uploadedResults = await uploadMultipleMediaApi(validFiles, (completed, total) => {
+          setUploadProgress({ completed, total });
+        });
+        const newUrls = uploadedResults.map((r) => r.url);
+        const combined = [...galleryImages, ...newUrls].slice(0, maxGalleryFiles);
+        onChange?.(combined);
+        toast.success(`Successfully uploaded ${newUrls.length} gallery image(s).`);
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to upload gallery images.");
+      } finally {
+        setIsUploading(false);
+        setUploadProgress(null);
+      }
     } else {
-      const file = files[0];
-      if (file && file.type.startsWith("image/")) {
-        const objectUrl = URL.createObjectURL(file);
-        onChange?.(objectUrl);
+      const file = validFiles[0];
+      try {
+        const uploadToast = toast.loading(`Uploading ${file.name}...`);
+        const result = await uploadMediaApi(file);
+        onChange?.(result.url);
+        toast.success("Image uploaded successfully.", { id: uploadToast });
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to upload image.");
+      } finally {
+        setIsUploading(false);
       }
     }
   };
@@ -423,7 +451,7 @@ export function MediaUpload({
                     className="relative aspect-4/3 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-700 group shadow-xs"
                   >
                     <img
-                      src={imgUrl}
+                      src={getAssetUrl(imgUrl)}
                       alt={`Gallery item ${index + 1}`}
                       className="h-full w-full object-cover"
                     />
@@ -433,7 +461,7 @@ export function MediaUpload({
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setPreviewModalUrl(imgUrl)}
+                        onClick={() => setPreviewModalUrl(getAssetUrl(imgUrl))}
                         className="p-1 rounded-full bg-white/20 text-white hover:bg-white/40"
                         title="Enlarge"
                       >

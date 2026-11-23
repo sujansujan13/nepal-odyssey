@@ -1,5 +1,6 @@
 import mongoose, { Schema, model, type Document, Types } from "mongoose";
 import type { IDestination } from "@starter/types";
+import { slugify, extractSlugFromUrl, buildCanonicalUrl } from "../utils/url.util.js";
 
 export interface DestinationDocument extends Omit<IDestination, "id" | "countryId">, Document {
   countryId: Types.ObjectId;
@@ -18,6 +19,13 @@ const destinationSchema = new Schema<DestinationDocument>(
       required: true,
       trim: true,
       maxlength: 100,
+    },
+    url: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 200,
+      index: true,
     },
     slug: {
       type: String,
@@ -86,6 +94,24 @@ const destinationSchema = new Schema<DestinationDocument>(
 );
 
 destinationSchema.index({ countryId: 1, slug: 1 });
+
+/**
+ * Pre-validation hook to ensure destination url and slug are consistently generated and sanitized.
+ */
+destinationSchema.pre("validate", function () {
+  if (this.url && !this.slug) {
+    this.slug = extractSlugFromUrl(this.url);
+  } else if (!this.slug && this.name) {
+    this.slug = slugify(this.name);
+  } else if (this.slug) {
+    this.slug = slugify(this.slug);
+  }
+
+  // Canonicalize URL to ensure consistent /destinations/{slug} path
+  if (this.slug) {
+    this.url = buildCanonicalUrl("destinations", this.slug);
+  }
+});
 
 export const Destination =
   mongoose.models.Destination || model<DestinationDocument>("Destination", destinationSchema);

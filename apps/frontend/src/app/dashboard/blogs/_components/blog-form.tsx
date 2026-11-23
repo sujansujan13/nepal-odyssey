@@ -16,6 +16,7 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
+  SlugField,
   toast,
 } from "@/components/ui";
 import { useCreateBlog, useUpdateBlog } from "@/hooks/queries/use-travel";
@@ -33,6 +34,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
   const updateBlogMutation = useUpdateBlog();
 
   const [title, setTitle] = useState(initialData?.title || "");
+  const [url, setUrl] = useState(initialData?.url || (initialData?.slug ? `/blog/${initialData.slug}` : ""));
   const [slug, setSlug] = useState(initialData?.slug || "");
   const [category, setCategory] = useState(initialData?.category || "tips_and_safety");
   const [readingTimeMinutes, setReadingTimeMinutes] = useState(
@@ -66,6 +68,22 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=300",
   );
 
+  // Auto-sync slug when url or title updates
+  const handleUrlChange = (value: string) => {
+    setUrl(value);
+    const cleanPath = value.trim().split("?")[0].split("#")[0].replace(/\/+$/, "");
+    const segments = cleanPath.split("/").filter(Boolean);
+    const last = segments[segments.length - 1] || cleanPath;
+    setSlug(last.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+  };
+
+  const handleTitleChange = (value: string) => {
+    setTitle(value);
+    if (!url.trim()) {
+      setSlug(value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
+    }
+  };
+
   const [formError, setFormError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -79,6 +97,7 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
 
     const payload = {
       title: title.trim(),
+      url: url.trim() || undefined,
       slug: slug.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       category: category as any,
       readingTimeMinutes: Number(readingTimeMinutes),
@@ -173,22 +192,24 @@ export function BlogForm({ initialData, isEdit = false }: BlogFormProps) {
           <CardDescription>Title, URL slug, editorial classification, and reading length.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <TextField
               label="Article Title"
               required
               placeholder="e.g. Essential Acclimatization Rules for 5,000m Passes"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => handleTitleChange(e.target.value)}
             />
 
             <TextField
-              label="URL Slug"
-              prefix="/"
-              placeholder="auto-generated-from-title"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              label="Public URL Path"
+              placeholder="essential-acclimatization-rules"
+              helperText="Enter path or leave blank to auto-generate from title"
+              value={url}
+              onChange={(e) => handleUrlChange(e.target.value)}
             />
+
+            <SlugField value={slug} />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

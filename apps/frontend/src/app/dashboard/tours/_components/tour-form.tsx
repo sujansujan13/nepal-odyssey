@@ -62,6 +62,7 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
   const defaultValues: TourFormData = {
     ...DEFAULT_TOUR_FORM_VALUES,
     ...(initialData || {}),
+    url: initialData?.url || (initialData?.slug ? `/tours/${initialData.slug}` : ""),
     countryId:
       (typeof initialData?.countryId === "object"
         ? (initialData.countryId as any)?._id
@@ -117,12 +118,12 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
   );
   const hasLogisticsError = Boolean(
     errors.durationDays ||
-      errors.maxAltitudeMeters ||
-      errors.basePriceUsd ||
-      errors.groupSizeMin ||
-      errors.groupSizeMax ||
-      errors.startingPoint ||
-      errors.endingPoint,
+    errors.maxAltitudeMeters ||
+    errors.basePriceUsd ||
+    errors.groupSizeMin ||
+    errors.groupSizeMax ||
+    errors.startingPoint ||
+    errors.endingPoint,
   );
   const hasMediaError = Boolean(errors.coverImage || errors.overview);
   const hasSpecsError = Boolean(
@@ -149,9 +150,15 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
       destinationId: targetDestId,
       activityType: values.activityType as any,
       difficulty: values.difficulty as any,
+      url: values.url.trim() || undefined,
       slug:
         values.slug.trim() ||
+        (values.url.trim()
+          ? values.url.trim().split("/").filter(Boolean).pop()
+          : "") ||
         values.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      thumbnailImage:
+        values.thumbnailImage.trim() || values.coverImage.trim(),
       durationDays: Number(values.durationDays),
       maxAltitudeMeters: Number(values.maxAltitudeMeters),
       basePriceUsd: Number(values.basePriceUsd),
@@ -161,30 +168,30 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
       highlights:
         typeof values.highlights === "string"
           ? values.highlights
-              .split("\n")
-              .map((s) => s.trim())
-              .filter(Boolean)
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
           : values.highlights,
       included:
         typeof values.included === "string"
           ? values.included
-              .split("\n")
-              .map((s) => s.trim())
-              .filter(Boolean)
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
           : values.included,
       excluded:
         typeof values.excluded === "string"
           ? values.excluded
-              .split("\n")
-              .map((s) => s.trim())
-              .filter(Boolean)
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
           : values.excluded,
       packingList:
         typeof values.packingList === "string"
           ? values.packingList
-              .split("\n")
-              .map((s) => s.trim())
-              .filter(Boolean)
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean)
           : values.packingList,
       faqs:
         values.faqs?.filter(
@@ -195,9 +202,9 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
     const promise =
       isEdit && initialData?.id
         ? updateTourMutation.mutateAsync({
-            id: initialData.id,
-            data: payload,
-          })
+          id: initialData.id,
+          data: payload,
+        })
         : createTourMutation.mutateAsync(payload);
 
     toast.promise(promise, {

@@ -7,6 +7,7 @@ import type {
 
 export interface TourFormData {
   title: string;
+  url: string;
   slug: string;
   countryId: string;
   destinationId: string;
@@ -23,6 +24,7 @@ export interface TourFormData {
   isPublished: boolean;
   isFeatured: boolean;
   coverImage: string;
+  thumbnailImage: string;
   galleryImages: string[];
   overview: string;
   descriptionMarkdown: string;
@@ -44,6 +46,7 @@ export type TourFormTab =
 
 export const DEFAULT_TOUR_FORM_VALUES: TourFormData = {
   title: "",
+  url: "",
   slug: "",
   countryId: "",
   destinationId: "",
@@ -60,6 +63,7 @@ export const DEFAULT_TOUR_FORM_VALUES: TourFormData = {
   isPublished: true,
   isFeatured: false,
   coverImage: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=1200",
+  thumbnailImage: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=600",
   galleryImages: [],
   overview: "A classic high-altitude Himalayan journey through Sherpa valleys.",
   descriptionMarkdown:

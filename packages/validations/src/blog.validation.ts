@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mongoIdSchema, slugSchema } from "./common.validation.js";
+import { mongoIdSchema, slugSchema, urlPathSchema, imageUrlSchema } from "./common.validation.js";
 
 export const blogCategoryEnum = z.enum([
   "travel_guide",
@@ -17,11 +17,12 @@ export const blogAuthorSchema = z.object({
 
 export const createBlogSchema = z.object({
   title: z.string().trim().min(5, "Title must be at least 5 characters").max(180),
-  slug: slugSchema,
+  url: urlPathSchema.optional(),
+  slug: slugSchema.optional(),
   excerpt: z.string().trim().min(20, "Excerpt must be at least 20 characters").max(400),
   content: z.string().trim().min(100, "Content must be at least 100 characters"),
-  coverImage: z.string().url("Cover image must be a valid URL"),
   author: blogAuthorSchema,
+  coverImage: imageUrlSchema,
   category: blogCategoryEnum,
   tags: z.array(z.string().trim().min(1)).default([]),
   readingTimeMinutes: z.number().int().positive().default(5),
