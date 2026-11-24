@@ -7,6 +7,7 @@ import { useTour } from "@/hooks/queries/use-travel";
 import { ItineraryTimeline } from "./_components/itinerary-timeline";
 import { AltitudeProfile } from "./_components/altitude-profile";
 import { BookingSidebar } from "./_components/booking-sidebar";
+import { RichTextRenderer, stripHtml } from "@/components/ui";
 import {
   Clock,
   TrendingUp,
@@ -103,9 +104,7 @@ function TourDetailContent({ params }: TourPageProps) {
               <h2 className="font-serif text-2xl font-bold text-zinc-900 dark:text-white mb-4">
                 Expedition Overview
               </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-                {tour.overview}
-              </p>
+              <RichTextRenderer content={tour.overview} className="mt-2" />
 
               {/* Highlights List */}
               {tour.highlights && tour.highlights.length > 0 && (
@@ -117,7 +116,7 @@ function TourDetailContent({ params }: TourPageProps) {
                     {tour.highlights.map((h, i) => (
                       <div key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
                         <CheckCircle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                        <span>{h}</span>
+                        <span>{stripHtml(h)}</span>
                       </div>
                     ))}
                   </div>
@@ -144,7 +143,7 @@ function TourDetailContent({ params }: TourPageProps) {
                   {tour.included.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <span className="text-emerald-500 font-bold">•</span>
-                      <span>{item}</span>
+                      <span>{stripHtml(item)}</span>
                     </li>
                   ))}
                 </ul>
@@ -159,7 +158,7 @@ function TourDetailContent({ params }: TourPageProps) {
                   {tour.excluded.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-2">
                       <span className="text-rose-500 font-bold">•</span>
-                      <span>{item}</span>
+                      <span>{stripHtml(item)}</span>
                     </li>
                   ))}
                 </ul>

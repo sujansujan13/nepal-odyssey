@@ -20,3 +20,4 @@ export * from "./list-input";
 export * from "./confirm-dialog";
 export * from "./slug-field";
 export * from "./custom-select";
+export * from "./rich-text-renderer";

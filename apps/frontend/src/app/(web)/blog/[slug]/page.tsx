@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useBlog } from "@/hooks/queries/use-travel";
 import { TourCard } from "@/app/(web)/tours/_components/tour-card";
+import { RichTextRenderer } from "@/components/ui";
 import { Clock, ArrowLeft, ArrowRight, Compass } from "lucide-react";
 
 interface BlogPageProps {
@@ -98,9 +99,7 @@ function BlogDetailContent({ params }: BlogPageProps) {
 
       {/* Article Body */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <div className="prose prose-zinc dark:prose-invert prose-lg max-w-none prose-headings:font-serif prose-headings:font-bold prose-headings:tracking-tight prose-a:text-amber-500 whitespace-pre-line leading-relaxed">
-          {blog.content}
-        </div>
+        <RichTextRenderer content={blog.content} className="prose-lg" />
 
         {/* Tags */}
         {blog.tags && blog.tags.length > 0 && (

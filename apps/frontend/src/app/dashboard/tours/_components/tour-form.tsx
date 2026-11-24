@@ -10,6 +10,7 @@ import {
   TabsTrigger,
   TabsContent,
   toast,
+  stripHtml,
 } from "@/components/ui";
 import {
   useCreateTour,
@@ -75,6 +76,8 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
         : initialData?.destinationId) ||
       destinations[0]?.id ||
       "",
+    overview: initialData?.overview || DEFAULT_TOUR_FORM_VALUES.overview,
+    descriptionMarkdown: initialData?.overview || DEFAULT_TOUR_FORM_VALUES.descriptionMarkdown,
     highlights: Array.isArray(initialData?.highlights)
       ? initialData.highlights.join("\n")
       : (initialData?.highlights as any) || DEFAULT_TOUR_FORM_VALUES.highlights,
@@ -132,6 +135,41 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
   const hasItineraryError = Boolean(errors.itinerary);
   const hasFaqsError = Boolean(errors.faqs);
 
+  const parseListField = (val: unknown): string[] => {
+    if (Array.isArray(val)) {
+      return val
+        .map((item) => (typeof item === "string" ? stripHtml(item).replace(/^[-*•]\s*/, "").trim() : String(item)))
+        .filter(Boolean);
+    }
+    if (typeof val !== "string") return [];
+    const trimmed = val.trim();
+    if (!trimmed) return [];
+
+    // If contains HTML list items <li>...</li>
+    if (trimmed.includes("<li")) {
+      const items = trimmed
+        .split(/<\/?li[^>]*>/i)
+        .map((s) => stripHtml(s).replace(/^[-*•]\s*/, "").trim())
+        .filter(Boolean);
+      if (items.length > 0) return items;
+    }
+
+    // If contains HTML paragraph tags <p>...</p>
+    if (trimmed.includes("<p")) {
+      const items = trimmed
+        .split(/<\/?p[^>]*>/i)
+        .map((s) => stripHtml(s).replace(/^[-*•]\s*/, "").trim())
+        .filter(Boolean);
+      if (items.length > 0) return items;
+    }
+
+    // Plain text newline-delimited lines
+    return trimmed
+      .split("\n")
+      .map((s) => stripHtml(s).replace(/^[-*•]\s*/, "").trim())
+      .filter(Boolean);
+  };
+
   const onSubmit = async (values: TourFormData) => {
     setFormError(null);
 
@@ -164,35 +202,11 @@ export function TourForm({ initialData, isEdit = false }: TourFormProps) {
       basePriceUsd: Number(values.basePriceUsd),
       groupSizeMin: Number(values.groupSizeMin),
       groupSizeMax: Number(values.groupSizeMax),
-      overview: values.overview || values.descriptionMarkdown,
-      highlights:
-        typeof values.highlights === "string"
-          ? values.highlights
-            .split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean)
-          : values.highlights,
-      included:
-        typeof values.included === "string"
-          ? values.included
-            .split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean)
-          : values.included,
-      excluded:
-        typeof values.excluded === "string"
-          ? values.excluded
-            .split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean)
-          : values.excluded,
-      packingList:
-        typeof values.packingList === "string"
-          ? values.packingList
-            .split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean)
-          : values.packingList,
+      overview: values.descriptionMarkdown?.trim() || values.overview?.trim(),
+      highlights: parseListField(values.highlights),
+      included: parseListField(values.included),
+      excluded: parseListField(values.excluded),
+      packingList: parseListField(values.packingList),
       faqs:
         values.faqs?.filter(
           (f) => f.question?.trim() && f.answer?.trim(),

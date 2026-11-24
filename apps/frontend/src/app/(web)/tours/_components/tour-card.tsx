@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { ITour } from "@starter/types";
 import { Clock, TrendingUp, Compass, ArrowRight } from "lucide-react";
+import { stripHtml } from "@/components/ui";
 
 interface TourCardProps {
   tour: ITour;
@@ -61,7 +62,7 @@ export function TourCard({ tour }: TourCardProps) {
           </Link>
 
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-2.5 line-clamp-2 leading-relaxed">
-            {tour.overview}
+            {stripHtml(tour.overview)}
           </p>
 
           {/* Highlights Pills */}
@@ -72,7 +73,7 @@ export function TourCard({ tour }: TourCardProps) {
                   key={i}
                   className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-[11px] truncate max-w-[200px]"
                 >
-                  {h}
+                  {stripHtml(h)}
                 </span>
               ))}
             </div>

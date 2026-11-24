@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import type { IItineraryDay } from "@starter/types";
 import { ChevronDown, TrendingUp, Clock, Hotel, Utensils } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { RichTextRenderer } from "@/components/ui";
 
 interface ItineraryTimelineProps {
   days: IItineraryDay[];
@@ -96,9 +97,7 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
 
               {isOpen && (
                 <div className="pt-4 pl-13 pr-4 animate-in fade-in duration-200">
-                  <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
-                    {day.description}
-                  </p>
+                  <RichTextRenderer content={day.description} className="text-sm leading-relaxed" />
 
                   <div className="flex flex-wrap items-center gap-4 mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 text-xs text-zinc-500 font-mono">
                     {day.accommodation && (

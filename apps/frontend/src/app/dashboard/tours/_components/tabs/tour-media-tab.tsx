@@ -123,7 +123,7 @@ export function TourMediaTab() {
             render={({ field }) => (
               <RichTextEditor
                 label="Detailed Expedition Overview (Markdown)"
-                value={field.value}
+                value={field.value ?? ""}
                 onChange={field.onChange}
               />
             )}

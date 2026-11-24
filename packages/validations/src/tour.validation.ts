@@ -30,8 +30,8 @@ export const itineraryDaySchema = z.object({
   title: z.string().trim().min(3, "Title must be at least 3 characters").max(150),
   description: z.string().trim().min(10, "Description must be at least 10 characters").max(3000),
   elevationMeters: z.number().int().nonnegative().optional(),
-  distanceKm: z.number().positive().optional(),
-  walkingHours: z.number().positive().optional(),
+  distanceKm: z.number().nonnegative().optional(),
+  walkingHours: z.number().nonnegative().optional(),
   accommodation: z.string().trim().optional(),
   meals: z.array(z.string().trim()).optional(),
 });
