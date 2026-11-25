@@ -46,6 +46,11 @@ const destinationSchema = new Schema<DestinationDocument>(
       trim: true,
       maxlength: 5000,
     },
+    content: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     climateInfo: {
       type: String,
       trim: true,
@@ -82,8 +87,27 @@ const destinationSchema = new Schema<DestinationDocument>(
       virtuals: true,
       transform: (_doc, ret: Record<string, any>) => {
         ret.id = ret._id.toString();
-        if (ret.countryId && typeof ret.countryId === "object" && ret.countryId.toString) {
-          ret.countryId = ret.countryId.toString();
+        if (ret.countryId) {
+          if (typeof ret.countryId === "object") {
+            const countryObj = ret.countryId;
+            const cid = (countryObj.id || countryObj._id)?.toString();
+            if (countryObj.name) {
+              ret.country = {
+                id: cid,
+                name: countryObj.name,
+                slug: countryObj.slug,
+                code: countryObj.code,
+              };
+            }
+            if (cid) {
+              ret.countryId = cid;
+            } else if (typeof countryObj.toHexString === "function") {
+              ret.countryId = countryObj.toHexString();
+            } else if (typeof countryObj.toString === "function") {
+              const str = countryObj.toString();
+              ret.countryId = str === "[object Object]" ? "" : str;
+            }
+          }
         }
         delete ret._id;
         delete ret.__v;

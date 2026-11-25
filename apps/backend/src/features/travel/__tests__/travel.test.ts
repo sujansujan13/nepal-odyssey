@@ -105,6 +105,7 @@ describe("Travel Domain Services & Invariants Suite", () => {
           destinationService.createDestination({
             countryId: new mongoose.Types.ObjectId().toString(),
             name: "Everest Region",
+            url: "/destinations/everest-region",
             slug: "everest-region",
             heroImage: "https://example.com/everest.jpg",
             description: "The legendary home of Mt. Everest and the Sherpa culture.",

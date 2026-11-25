@@ -144,7 +144,7 @@ export function RichTextRenderer({
   return (
     <Component
       className={cn(
-        "prose prose-zinc dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed",
+        "prose prose-zinc dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed break-words [overflow-wrap:anywhere]",
         "prose-headings:font-serif prose-headings:font-bold prose-headings:tracking-tight",
         "prose-a:text-amber-600 dark:prose-a:text-amber-400 prose-a:underline prose-a:underline-offset-4 hover:prose-a:text-amber-700 dark:hover:prose-a:text-amber-300",
         "prose-img:rounded-2xl prose-img:border prose-img:border-zinc-200 dark:prose-img:border-zinc-800 prose-img:shadow-sm",

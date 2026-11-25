@@ -210,11 +210,28 @@ const tourSchema = new Schema<TourDocument>(
       virtuals: true,
       transform: (_doc, ret: Record<string, any>) => {
         ret.id = ret._id.toString();
-        if (ret.countryId && typeof ret.countryId === "object" && ret.countryId.toString) {
-          ret.countryId = ret.countryId.toString();
+        if (ret.countryId && typeof ret.countryId === "object") {
+          const cid = (ret.countryId.id || ret.countryId._id)?.toString();
+          if (ret.countryId.name) {
+            ret.country = {
+              id: cid,
+              name: ret.countryId.name,
+              slug: ret.countryId.slug,
+              code: ret.countryId.code,
+            };
+          }
+          ret.countryId = cid || (typeof ret.countryId.toHexString === "function" ? ret.countryId.toHexString() : "");
         }
-        if (ret.destinationId && typeof ret.destinationId === "object" && ret.destinationId.toString) {
-          ret.destinationId = ret.destinationId.toString();
+        if (ret.destinationId && typeof ret.destinationId === "object") {
+          const did = (ret.destinationId.id || ret.destinationId._id)?.toString();
+          if (ret.destinationId.name) {
+            ret.destination = {
+              id: did,
+              name: ret.destinationId.name,
+              slug: ret.destinationId.slug,
+            };
+          }
+          ret.destinationId = did || (typeof ret.destinationId.toHexString === "function" ? ret.destinationId.toHexString() : "");
         }
         delete ret._id;
         delete ret.__v;

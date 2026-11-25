@@ -1,38 +1,124 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
-import Link from "next/link";
-import { useDestinations, useDeleteDestination } from "@/hooks/queries/use-travel";
-import { TextField, ConfirmDialog, toast } from "@/components/ui";
-import { MapPin, Shield, Calendar, ExternalLink, Search, Plus, Edit3, Trash2 } from "lucide-react";
+import React, { useState, useMemo, Suspense } from "react";
+import {
+  useDestinations,
+  useCountries,
+  useDeleteDestination,
+  useDeleteDestinationsBatch,
+} from "@/hooks/queries/use-travel";
+import { BatchActionBar, ConfirmDialog, toast } from "@/components/ui";
+import { Pagination } from "@/components/ui/pagination";
+import { useRowSelection } from "@/hooks/use-row-selection";
+import { useDebounce } from "@/hooks/use-debounce";
+import { Trash2, Loader2 } from "lucide-react";
+import type { IDestination } from "@starter/types";
+import { DestinationToolbar } from "./_components/destination-toolbar";
+import { DestinationTable } from "./_components/destination-table";
 
 function DestinationsDashboardContent() {
   const [searchTerm, setSearchTerm] = useState("");
-  const { data: destinations = [], isLoading } = useDestinations();
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  const debouncedSearch = useDebounce(searchTerm, 300);
+
+  // Queries
+  const { data: destinations = [], isLoading, isFetching } = useDestinations();
+  const { data: countries = [] } = useCountries(true);
+
+  // Country ID to Name lookup map
+  const countriesMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const c of countries) {
+      if (c.id) map[c.id] = c.name;
+      if ((c as any)._id) map[(c as any)._id] = c.name;
+    }
+    return map;
+  }, [countries]);
+
+  // Client search filtering
+  const filteredDestinations = useMemo(() => {
+    if (!debouncedSearch.trim()) return destinations;
+    const lower = debouncedSearch.toLowerCase().trim();
+    return destinations.filter((d) => {
+      const countryName = countriesMap[d.countryId]?.toLowerCase() || "";
+      return (
+        d.name.toLowerCase().includes(lower) ||
+        d.slug.toLowerCase().includes(lower) ||
+        d.description.toLowerCase().includes(lower) ||
+        countryName.includes(lower)
+      );
+    });
+  }, [destinations, debouncedSearch, countriesMap]);
+
+  // Client Pagination
+  const totalItems = filteredDestinations.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const paginatedDestinations = useMemo(() => {
+    const startIndex = (page - 1) * pageSize;
+    return filteredDestinations.slice(startIndex, startIndex + pageSize);
+  }, [filteredDestinations, page, pageSize]);
+
+  // Reset page when search term changes
+  React.useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
+
+  // Mutations
   const deleteDestinationMutation = useDeleteDestination();
+  const deleteBatchMutation = useDeleteDestinationsBatch();
 
-  const filtered = destinations.filter(
-    (d) =>
-      d.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      d.description.toLowerCase().includes(searchTerm.toLowerCase()),
+  // Multi-row selection hook
+  const {
+    isSelected,
+    toggleSelect,
+    toggleSelectAll,
+    isAllSelected,
+    isPartiallySelected,
+    selectedCount,
+    selectedIds,
+    clearSelection,
+  } = useRowSelection<IDestination>();
+
+  // Confirmation dialog states
+  const [singleDeleteDest, setSingleDeleteDest] = useState<{ id: string; name: string } | null>(
+    null,
   );
+  const [isBatchDeleteOpen, setIsBatchDeleteOpen] = useState(false);
 
-  const [destinationToDelete, setDestinationToDelete] = useState<{ id: string; name: string } | null>(null);
-
-  const handleDelete = (id: string, name: string) => {
-    setDestinationToDelete({ id, name });
+  const handleDeleteSingle = (id: string, name: string) => {
+    setSingleDeleteDest({ id, name });
   };
 
-  const confirmDelete = async () => {
-    if (!destinationToDelete) return;
-    const { id, name } = destinationToDelete;
+  const confirmSingleDelete = async () => {
+    if (!singleDeleteDest) return;
+    const { id, name } = singleDeleteDest;
     try {
       await toast.promise(deleteDestinationMutation.mutateAsync(id), {
         loading: `Deleting "${name}"...`,
         success: `Destination "${name}" deleted.`,
         error: "Failed to delete destination.",
       });
-      setDestinationToDelete(null);
+      setSingleDeleteDest(null);
+    } catch {
+      // toast handles notification
+    }
+  };
+
+  const handleDeleteBatch = () => {
+    setIsBatchDeleteOpen(true);
+  };
+
+  const confirmBatchDelete = async () => {
+    try {
+      await toast.promise(deleteBatchMutation.mutateAsync(selectedIds), {
+        loading: `Deleting ${selectedCount} selected destinations...`,
+        success: `${selectedCount} destinations deleted successfully.`,
+        error: "Failed to delete selected destinations.",
+      });
+      clearSelection();
+      setIsBatchDeleteOpen(false);
     } catch {
       // toast handles notification
     }
@@ -40,137 +126,101 @@ function DestinationsDashboardContent() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-serif">
-            Destinations
-          </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Explore and manage Himalayan geographical regions, permits, and seasonal access.
-          </p>
-        </div>
+      {/* Search & Actions Toolbar */}
+      <DestinationToolbar
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        isFetching={isFetching}
+      />
 
-        <Link
-          href="/dashboard/destinations/create"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-semibold text-xs hover:bg-amber-400 transition-colors shadow-xs"
+      {/* Floating Bottom Batch Actions Dock */}
+      <BatchActionBar
+        selectedCount={selectedCount}
+        itemLabel="destination"
+        onClear={clearSelection}
+      >
+        <button
+          type="button"
+          onClick={handleDeleteBatch}
+          disabled={deleteBatchMutation.isPending}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs transition-colors shadow-xs disabled:opacity-50"
         >
-          <Plus className="h-4 w-4" />
-          <span>Add Destination</span>
-        </Link>
-      </div>
+          {deleteBatchMutation.isPending ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Trash2 className="h-3.5 w-3.5" />
+          )}
+          <span>{deleteBatchMutation.isPending ? "Deleting..." : "Delete Selected"}</span>
+        </button>
+      </BatchActionBar>
 
-      {/* Search Input */}
-      <div className="max-w-md">
-        <TextField
-          placeholder="Search destinations by name or description..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          leftIcon={<Search className="h-4 w-4" />}
-          clearable={Boolean(searchTerm)}
-          onClear={() => setSearchTerm("")}
-        />
-      </div>
+      {/* Modern UI Table */}
+      <DestinationTable
+        destinations={paginatedDestinations}
+        countriesMap={countriesMap}
+        isLoading={isLoading}
+        searchTerm={debouncedSearch}
+        page={page}
+        pageSize={pageSize}
+        isSelected={isSelected}
+        toggleSelect={toggleSelect}
+        toggleSelectAll={toggleSelectAll}
+        isAllSelected={isAllSelected}
+        isPartiallySelected={isPartiallySelected}
+        onDeleteSingle={handleDeleteSingle}
+      />
 
-      {/* Destinations Grid */}
-      {filtered.length === 0 ? (
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-12 text-center">
-          <MapPin className="h-8 w-8 text-zinc-400 mx-auto mb-2" />
-          <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">
-            No destinations found matching your criteria.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((d) => (
-            <div
-              key={d.id}
-              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-xs flex flex-col justify-between hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
-            >
-              <div>
-                <div className="relative h-44 overflow-hidden">
-                  <img
-                    src={d.heroImage}
-                    alt={d.name}
-                    className="w-full h-full object-cover object-center"
-                  />
-                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-zinc-950/70 backdrop-blur-md text-[10px] font-mono text-amber-400 font-bold uppercase tracking-wider">
-                    Region
-                  </div>
-                </div>
-
-                <div className="p-5">
-                  <h3 className="font-serif font-bold text-xl text-zinc-900 dark:text-white mb-2">
-                    {d.name}
-                  </h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-4">
-                    {d.description}
-                  </p>
-
-                  <div className="space-y-2 text-[11px] font-mono border-t border-zinc-100 dark:border-zinc-800 pt-3 text-zinc-500">
-                    <div className="flex items-center gap-1.5">
-                      <Shield className="h-3.5 w-3.5 text-amber-500" />
-                      <span>Permits: {d.permitsRequired.join(", ") || "Standard"}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-amber-500" />
-                      <span>Best: {d.bestSeasons.join(", ")}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 flex items-center justify-between">
-                <span className="font-mono text-[10px] text-zinc-400">/{d.slug}</span>
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/destinations/${d.slug}`}
-                    target="_blank"
-                    className="text-xs font-mono text-amber-600 dark:text-amber-400 font-bold hover:underline flex items-center gap-1"
-                  >
-                    <span>View</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </Link>
-                  <Link
-                    href={`/dashboard/destinations/${d.id}/edit`}
-                    title="Edit Destination"
-                    className="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(d.id, d.name)}
-                    title="Delete Destination"
-                    className="p-1 text-zinc-400 hover:text-rose-500 transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+      {/* Pagination Footer */}
+      {totalPages > 1 && (
+        <div className="p-4 border-t border-zinc-200 dark:border-zinc-800">
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={(newPage) => setPage(newPage)}
+            itemLabel="destinations"
+          />
         </div>
       )}
 
-      {/* Confirmation Dialog */}
+      {/* Confirmation Dialogs */}
       <ConfirmDialog
-        isOpen={Boolean(destinationToDelete)}
-        onClose={() => setDestinationToDelete(null)}
-        onConfirm={confirmDelete}
+        isOpen={Boolean(singleDeleteDest)}
+        onClose={() => setSingleDeleteDest(null)}
+        onConfirm={confirmSingleDelete}
         title="Delete Destination?"
         description={
           <span>
             Are you sure you want to delete{" "}
             <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
-              &quot;{destinationToDelete?.name}&quot;
+              &quot;{singleDeleteDest?.name}&quot;
             </strong>
-            ? This will remove the destination and may affect associated tours.
+            ? This action cannot be undone and may affect associated tours.
           </span>
         }
         confirmText="Delete Destination"
         variant="destructive"
         isLoading={deleteDestinationMutation.isPending}
+      />
+
+      <ConfirmDialog
+        isOpen={isBatchDeleteOpen}
+        onClose={() => setIsBatchDeleteOpen(false)}
+        onConfirm={confirmBatchDelete}
+        title={`Delete ${selectedCount} Destinations?`}
+        description={
+          <span>
+            Are you sure you want to delete{" "}
+            <strong className="text-zinc-900 dark:text-zinc-100 font-semibold">
+              {selectedCount} selected destination(s)
+            </strong>
+            ? This action is permanent and cannot be undone.
+          </span>
+        }
+        confirmText={`Delete ${selectedCount} Destinations`}
+        variant="destructive"
+        isLoading={deleteBatchMutation.isPending}
       />
     </div>
   );
@@ -178,7 +228,11 @@ function DestinationsDashboardContent() {
 
 export default function DestinationsDashboardPage() {
   return (
-    <Suspense fallback={<div className="h-96 rounded-2xl bg-zinc-200 dark:bg-zinc-800 animate-pulse" />}>
+    <Suspense
+      fallback={
+        <div className="h-96 rounded-2xl bg-zinc-200 dark:bg-zinc-800 animate-pulse" />
+      }
+    >
       <DestinationsDashboardContent />
     </Suspense>
   );

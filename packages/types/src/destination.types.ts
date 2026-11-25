@@ -10,6 +10,7 @@ export interface IDestination {
   slug: string;
   heroImage: string;
   description: string;
+  content?: string;
   climateInfo?: string;
   permitsRequired: string[];
   bestSeasons: string[];

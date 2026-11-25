@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useDestination } from "@/hooks/queries/use-travel";
 import { TourCard } from "@/app/(web)/tours/_components/tour-card";
+import { RichTextRenderer } from "@/components/ui";
 import { MapPin, Shield, Calendar, ArrowRight } from "lucide-react";
 
 interface DestinationPageProps {
@@ -94,6 +95,26 @@ function DestinationDetailContent({ params }: DestinationPageProps) {
             </p>
           </div>
         </div>
+
+        {/* Comprehensive Regional Field Guide Dossier */}
+        {(destination.content || destination.description) && (
+          <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm">
+            <div className="max-w-4xl mx-auto space-y-4">
+              <div className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-semibold">
+                Regional Field Dossier
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white">
+                About {destination.name}
+              </h2>
+              <div className="pt-2">
+                <RichTextRenderer
+                  content={destination.content || destination.description}
+                  className="break-words [overflow-wrap:anywhere]"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Tours Operating in this Region */}
         <div>

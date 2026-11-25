@@ -330,3 +330,16 @@ export function useDeleteDestination() {
     },
   });
 }
+
+export function useDeleteDestinationsBatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      await Promise.all(ids.map((id) => deleteDestinationAdmin(id)));
+      return { deletedCount: ids.length, success: true };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: travelKeys.all });
+    },
+  });
+}
